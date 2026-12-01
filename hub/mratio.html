@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>M-ratio 계산기 · 토너먼트 M 지수 무료 | 뚝섬유원지</title>
+    <!-- (12/01 QA) 깃허브 hub/mratio.html 로 게시(publish.py) · 홈 메뉴 '계산기 > M-ratio 계산기' -->
+    <meta name="color-scheme" content="light">
+    <meta name="description" content="토너먼트 M-ratio(M 지수) 계산기. 스택·스몰/빅 블라인드·앤티·인원을 넣으면 한 바퀴 비용 대비 M 값과 그린·옐로·오렌지·레드 존을 바로 알려 줘요.">
+    <link rel="canonical" href="https://xn--bc2b73r.kr/hub/mratio.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="뚝섬유원지">
+    <meta property="og:title" content="M-ratio 계산기 · 토너먼트 M 지수 | 뚝섬유원지">
+    <meta property="og:description" content="토너먼트 M-ratio(M 지수) 계산기. 스택·스몰/빅 블라인드·앤티·인원을 넣으면 한 바퀴 비용 대비 M 값과 그린·옐로·오렌지·레드 존을 바로 알려 줘요.">
+    <meta property="og:url" content="https://xn--bc2b73r.kr/hub/mratio.html">
+    <meta property="og:image" content="https://xn--bc2b73r.kr/hub/banner.jpg">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px 16px;   /* (12/01 QA) 폰 양옆 여백 */
+            box-sizing: border-box;
+        }
+        .card {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 100%;   /* (12/01 QA) 380px 고정 → 좁은 폰에서 넘침 */
+            max-width: 380px;
+            box-sizing: border-box;
+        }
+        h2 {
+            margin-top: 0;
+            color: #333;
+            text-align: center;
+        }
+        .form-group {
+            margin-bottom: 12px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+            color: #666;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #218838;
+        }
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 6px;
+            text-align: center;
+            display: none;
+        }
+        .result-value {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        .result-zone {
+            font-size: 14px;
+            margin-top: 5px;
+            font-weight: 600;
+        }
+        .disclaimer {
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-left: 3px solid #6c757d;
+            font-size: 12px;
+            color: #6c757d;
+            line-height: 1.4;
+        }
+        /* 11/06 디자인 통일 dsunify (DESIGN.md): 남색 바탕 · 흰 카드 · 버튼 파랑 · Pretendard */
+        body{font-family:"Pretendard Variable",Pretendard,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.012em;background:radial-gradient(90% 520px at 50% -80px,rgba(80,125,210,.30),rgba(80,125,210,.07) 55%,transparent 75%) no-repeat,#0b1426}
+        .card{border:1px solid #e3e7ee;border-radius:16px;box-shadow:none}
+        h2{color:#141b2b;font-weight:800}label{color:#667085}
+        input{border-color:#e3e7ee;border-radius:11px}
+        button{background-color:#2457c5;border-radius:11px}button:hover{background-color:#1d47a3}
+        .disclaimer{background:#f2f4f7;border-left-color:#9aa8c2;color:#667085}
+    </style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+</head>
+<body>
+
+<div class="card">
+    <h2>M-Ratio 계산기</h2>
+    <div class="form-group">
+        <label>내 스택 (Stack)</label>
+        <input type="number" id="stack" placeholder="예: 15000">
+    </div>
+    <div class="form-group">
+        <label>스몰 블라인드 (SB)</label>
+        <input type="number" id="sb" placeholder="예: 500">
+    </div>
+    <div class="form-group">
+        <label>빅 블라인드 (BB)</label>
+        <input type="number" id="bb" placeholder="예: 1000">
+    </div>
+    <div class="form-group">
+        <label>앤티 (Ante) - 플레이어당</label>
+        <input type="number" id="ante" value="0" placeholder="없으면 0">
+    </div>
+    <div class="form-group">
+        <label>플레이어 수</label>
+        <input type="number" id="players" value="9">
+    </div>
+
+    <button onclick="calculateM()">계산하기</button>
+
+    <div id="resultBox" class="result-box">
+        <div class="result-value" id="mValue">M = 0</div>
+        <div class="result-zone" id="mZone"></div>
+    </div>
+
+    <div class="disclaimer">
+        <strong>참고 사항:</strong><br>
+        M-ratio는 토너먼트 경험칙(Heuristic) 생존 지수입니다. GTO 최적 솔버 수치나 ICM(상금 구조), 포지션별 푸시/폴드 레인지는 반영되지 않으므로 참고용으로 활용하세요.
+    </div>
+</div>
+
+<script>
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') calculateM(); });   // (12/01 QA) 엔터로 계산
+function calculateM() {
+    const stack = parseFloat(document.getElementById('stack').value);
+    const sb = parseFloat(document.getElementById('sb').value);
+    const bb = parseFloat(document.getElementById('bb').value);
+    const ante = parseFloat(document.getElementById('ante').value) || 0;
+    const players = parseInt(document.getElementById('players').value) || 9;
+
+    if (isNaN(stack) || isNaN(sb) || isNaN(bb)) {
+        alert("스택과 블라인드 금액을 정확히 입력해 주세요.");
+        return;
+    }
+
+    const orbitCost = sb + bb + (ante * players);
+    if (orbitCost <= 0) {
+        alert("블라인드 합계는 0보다 커야 합니다.");
+        return;
+    }
+
+    const mRatio = +(stack / orbitCost).toFixed(2);   // (12/01 QA) 글자 대신 숫자로 비교
+
+    const resultBox = document.getElementById('resultBox');
+    const mValue = document.getElementById('mValue');
+    const mZone = document.getElementById('mZone');
+
+    resultBox.style.display = 'block';
+    mValue.innerText = `M = ${mRatio}`;
+
+    // Dan Harrington 원본 표준 경계 (20 / 10 / 6 / 1) 반영
+    if (mRatio >= 20) {
+        resultBox.style.backgroundColor = '#d4edda';
+        resultBox.style.color = '#155724';
+        mZone.innerText = "그린 존 (Green Zone): 여유로운 플레이 가능";
+    } else if (mRatio >= 10) {
+        resultBox.style.backgroundColor = '#fff3cd';
+        resultBox.style.color = '#856404';
+        mZone.innerText = "옐로우 존 (Yellow Zone): 적극적인 핸드 선택 필요";
+    } else if (mRatio >= 6) {
+        resultBox.style.backgroundColor = '#ffeba2';
+        resultBox.style.color = '#856404';
+        mZone.innerText = "오렌지 존 (Orange Zone): 무브 준비 / 올인-폴드 전략 검토";
+    } else if (mRatio >= 1) {
+        resultBox.style.backgroundColor = '#f8d7da';
+        resultBox.style.color = '#721c24';
+        mZone.innerText = "레드 존 (Red Zone): 즉시 올인 기회 포착 필요";
+    } else {
+        resultBox.style.backgroundColor = '#dc3545';
+        resultBox.style.color = '#ffffff';
+        mZone.innerText = "데드 존 (Dead Zone): 즉시 올인 (퍼거슨 존)";
+    }
+}
+</script>
+
+<script>/*__land__*/(function(){try{if(!window.ttAct){var TA={};window.ttAct=function(a){try{if(TA[a]||/bot|crawl|spider|slurp|yeti|lighthouse|headless/i.test(navigator.userAgent))return;TA[a]=1;var v='',n='';try{v=localStorage.getItem('vid')||'';n=localStorage.getItem('nick')||'';}catch(e){}fetch("https://211-233-211-164.sslip.io/api/visit",{method:'POST',headers:{'Content-Type':'application/json','ngrok-skip-browser-warning':'1'},body:JSON.stringify({a:a,p:"mratio.html",n:n,v:v}),keepalive:true}).catch(function(){});}catch(e){}};}if(window.top!==window.self||/bot|crawl|spider|slurp|yeti|lighthouse|headless/i.test(navigator.userAgent))return;var v='',n='';try{v=localStorage.getItem('vid');if(!v){v=Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem('vid',v);}n=localStorage.getItem('nick')||'';}catch(e){}var f=(new URLSearchParams(location.search).get('from')||'').slice(0,30),rf=document.referrer||'',own=false;try{own=!!rf&&new URL(rf).host===location.host;}catch(e){}var b={p:"mratio.html",n:n,v:v};if(f||!own){b.l=1;b.from=f;b.rf=own?'':rf.slice(0,200);}fetch("https://211-233-211-164.sslip.io/api/visit",{method:'POST',headers:{'Content-Type':'application/json','ngrok-skip-browser-warning':'1'},body:JSON.stringify(b),keepalive:true}).catch(function(){});}catch(e){}})();</script>
+</body>
+</html>
