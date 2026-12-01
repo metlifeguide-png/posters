@@ -106,13 +106,13 @@ function eqxPicker(){const u=eqxUsed();let h='<div style="margin-top:8px">';
    h+='<button type="button" '+(used?'disabled ':'')+'onclick="eqxPick('+c+')" style="padding:7px 0;border-radius:6px;border:1px solid #ccc;background:#fff;font-size:12px;font-weight:700;line-height:1.15;cursor:pointer;color:'+(red?'#d33':'#222')+';opacity:'+(used?'.25':'1')+'">'+(EQXR[r]==='T'?'10':EQXR[r])+'<br>'+EQXSY[s]+'</button>'}
   h+='</div>'}
  return h+'</div>'}
-function eqxSel(){
+function eqxSel(){   // (12/01 QA) 상대 인원 1~5·전부 지우기 버튼을 누르기 쉽게 36px 이상 (카드 고르는 13칸은 폭이 모자라 높이 44px 그대로)
  let h='<div style="font-size:13px;margin-bottom:4px">상대 인원 ';
- for(let n=1;n<=5;n++)h+='<button type="button" onclick="eqxSetN('+n+')" style="margin-right:4px;padding:4px 11px;border-radius:8px;border:1px solid #2563eb;font-size:13px;font-weight:700;cursor:pointer;'+(EQX.n===n?'background:#2563eb;color:#fff':'background:#fff;color:#2563eb')+'">'+n+'</button>';
+ for(let n=1;n<=5;n++)h+='<button type="button" onclick="eqxSetN('+n+')" style="margin-right:4px;min-width:40px;min-height:36px;padding:4px 11px;border-radius:8px;border:1px solid #2563eb;font-size:13px;font-weight:700;cursor:pointer;'+(EQX.n===n?'background:#2563eb;color:#fff':'background:#fff;color:#2563eb')+'">'+n+'</button>';
  h+='</div>'+eqxRow('h')+eqxRow('b');
  for(let i=0;i<EQX.n;i++)h+=eqxRow('o'+i);
  h+='<div style="font-size:12px;color:#888;margin:4px 0">칸을 누른 뒤 아래에서 카드를 고르세요 · 고른 카드를 누르면 빠져요</div>'+eqxPicker();
- h+='<div style="margin-top:8px"><button type="button" onclick="eqxClear()" style="padding:6px 14px;border-radius:8px;border:1px solid #c33;background:#fff;color:#c33;font-weight:700;font-size:13px;cursor:pointer">전부 지우기</button></div>';
+ h+='<div style="margin-top:8px"><button type="button" onclick="eqxClear()" style="min-height:40px;padding:6px 14px;border-radius:8px;border:1px solid #c33;background:#fff;color:#c33;font-weight:700;font-size:13px;cursor:pointer">전부 지우기</button></div>';
  return h}
 function eqxResHTML(){const r=EQX.r;if(!r)return '';
  if(r.msg)return '<div style="color:#888;font-size:13px;padding:4px 0">'+r.msg+'</div>';
