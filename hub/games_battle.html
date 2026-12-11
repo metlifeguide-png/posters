@@ -1075,6 +1075,9 @@ G.push({k:'janggi',cat:'대전·도구',e:'🀄',n:'장기',d:'AI 대전 · 친�
    <div style="position:relative;aspect-ratio:${JW}/${JH};background:#e8c98a;border-radius:8px">${svg}<div style="position:absolute;inset:0;display:grid;grid-template-columns:repeat(${JW},1fr);grid-template-rows:repeat(${JH},1fr)">${cells}</div></div>
    ${LAST_TIP}
    ${this.over?`<div class="g2b"><button class="btn" onclick="CUR.go('${this.lv}')">한 판 더</button><button class="btn b2" onclick="CUR.lv=null;rr()">모드 바꾸기</button></div>`:`<div class="m" style="text-align:center;margin-top:6px">궁을 잡으면 이겨요 · 장군을 무시하면 바로 잡혀요</div>`}`;}});
+// ===== 🌐 온라인 대전 (방 만들기 · 입장 · 관전 · 재대결) — 서버 rooms.py /api/room/* =====
+// 규칙 판정은 각 클라이언트가 같은 코드로 하고, 서버는 수(mv)만 순서대로 중계. 온라인 대전은 연승·XP·기록에 반영하지 않음
+const OL_SIDE={omok:['⚫ 흑','⚪ 백'],othello:['⚫ 흑','⚪ 백'],baduk:['⚫ 흑','⚪ 백'],chess:['⚪ 백','⚫ 흑'],janggi:['🟢 초','🔴 한']};
 const olE=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const olH={'Content-Type':'application/json','ngrok-skip-browser-warning':'1'};
 const olPost=(p,b)=>fetch(API+'/api/room/'+p,{method:'POST',headers:olH,body:JSON.stringify(Object.assign({nick:NICK,mtok:MEM.tok},b))}).then(r=>r.json()).then(r=>{if(r&&r.need_login)memNeed('온라인 대전');return r;});
@@ -1101,15 +1104,27 @@ const OLA={
  janggi:{seat:g=>g.turn-1,
   tap(g,i){const p=g.b[i];if(g.sel>=0){const mv=jMoves(g.b,g.turn).find(m=>m[0]===g.sel&&m[1]===i);if(mv){g.sel=-1;return mv;}}g.sel=p&&p.s===g.turn?i:-1;rr();return null;},
   ap(g,mv){g.sel=-1;g.move(mv);return [g.turn-1,g.over?g.over-1:null];}}};
+function olWrap(g){const v0=g.view,go0=g.go,st0=g.start,t0=g.tap,p0=g.pass;g.go0=go0;g.pass0=p0;
+ g.view=function(){return this.ol?olView(this,v0):v0.call(this);};
+ g.start=function(){olStop(this);this.ol=null;st0.call(this);};
+ g.go=function(lv){olStop(this);this.ol=null;go0.call(this,lv);};
+ g.stop=function(){olStop(this);};
+ g.tap=function(p){return this.ol&&this.ol.tok?olTap(this,p):t0.call(this,p);};
+ if(p0)g.pass=function(){return this.ol&&this.ol.tok?olTap(this,-1):p0.call(this);};}
 function olStop(g){const o=g&&g.ol;if(o){clearInterval(o.iv);clearInterval(o.liv);o.iv=o.liv=0;}}
 function olOut(g,msg){olStop(g);olRm();g.ol=null;g.lv=null;if(msg)toast(msg);rr();}
 function olOpen(){if(!MEM.tok){memNeed('온라인 대전');return;}const g=CUR;olStop(g);const o=g.ol={side:'random',pub:true,code:'',tok:'',lh:'',rec:null,top:[]};rr();olList(g);o.liv=setInterval(()=>olList(g),4000);
  if(NICK)olGet('record',{game:g.k}).then(r=>{if(r&&r.ok&&g.ol===o&&!o.tok){o.rec=r.rec;o.top=r.top||[];rr();}}).catch(()=>{});}
+const olRecHtml=o=>{const r=o.rec,t=o.top||[];if(!r&&!t.length)return '';
+ return `<div class="card m" style="margin-bottom:8px">${r?`<div style="text-align:center">📊 내 전적 <b>${r[0]}승 ${r[1]}패 ${r[2]}무</b></div>`:''}${t.length?`<div style="margin-top:6px">🏆 승수 순위<br>${t.map((x,i)=>`${i+1}. ${olE(x[0])} · ${x[1]}승 ${x[2]}패 ${x[3]}무`).join('<br>')}</div>`:''}</div>`;};
 function olList(g){const o=g.ol;if(!o||o.tok)return;olGet('list',{game:g.k}).then(r=>{if(g.ol!==o||o.tok)return;const L=(r&&r.rooms)||[];
  o.lh=L.length?L.map(x=>`<div style="display:flex;gap:6px;align-items:center;justify-content:space-between;padding:6px 0;border-top:1px solid rgba(128,128,128,.25)"><span><b>${x.code}</b> · ${olE(x.host)} · ${x.status==='wait'?'대기 중':'대국 중'}${x.nspec?' · 👀'+x.nspec:''}</span><span style="display:flex;gap:6px">${x.status==='wait'?`<button class="btn" onclick="olJoin('${x.code}',0)">입장</button>`:''}<button class="btn b2" onclick="olJoin('${x.code}',1)">관전</button></span></div>`).join(''):'열려 있는 공개 방이 없어요. 방을 만들어 보세요!';
  const e=$('olList');if(e)e.innerHTML=o.lh;}).catch(()=>{});}
+function olCreate(){const g=CUR,o=g.ol;if(!NICK){toast('닉네임을 먼저 넣어 주세요');return;}
+ olPost('create',{game:g.k,public:o.pub,side:o.side}).then(v=>{if(v.dup&&v.code){toast(v.msg);olJoin(v.code,0);return;}olIn(g,v);}).catch(()=>toast('연결에 실패했어요'));}
 function olJoin(code,spec){const g=CUR;if(!NICK){toast('닉네임을 먼저 넣어 주세요');return;}const s=olLd();
  olPost('join',{code,tok:s&&s.code===code?s.tok:'',spectate:!!spec}).then(v=>olIn(g,v)).catch(()=>toast('연결에 실패했어요'));}
+function olJoinCode(spec){olJoin((($('olcode')||{}).value||'').trim(),spec);}
 function olIn(g,v){if(!v||!v.ok){toast((v&&v.msg)||'입장하지 못했어요');return;}
  if(v.game!==g.k){toast('이 방은 '+v.gname+' 방이에요');if(v.you<0)olPost('leave',{code:v.code,tok:v.tok});return;}
  const o=g.ol;clearInterval(o.liv);Object.assign(o,{tok:v.tok,code:v.code,gen:v.gen,n:0,over:null,sending:false,sg:'',sl:null});olSv(v.code,v.tok,g.k);
@@ -1126,6 +1141,47 @@ function olApplyView(g,v){const o=g.ol;if(!o)return;
  const sg=JSON.stringify([v.status,v.seats,v.over,v.rm,v.specs,v.claim,v.you,v.host,v.undo,v.nlog,v.sc,v.scd,v.rec]);if(sg!==o.sg){o.sg=sg;ch=1;}
  const bs=v.nlog-(v.log||[]).length;(v.log||[]).forEach((m,i)=>{if(o.sl!=null&&bs+i>=o.sl&&m.indexOf(NICK+' 님')!==0)toast(m,2200);});o.sl=v.nlog;
  Object.assign(o,{status:v.status,seats:v.seats,you:v.you,over:v.over,rm:v.rm,specs:v.specs,claim:v.claim,gname:v.gname,undo:v.undo,log:v.log||[],sc:v.sc||{},scd:v.scd||0,prec:v.rec});if(ch)rr();}
+function olTap(g,p){const o=g.ol;if(!o.tok||o.you<0||o.status!=='play'||o.over||g.over||o.sending)return;const A=OLA[g.k];if(A.seat(g)!==o.you)return;
+ const mv=p===-1?-1:A.tap(g,p);if(mv==null)return;const [nxt,end]=A.ap(g,mv);o.n++;o.sending=true;rr();
+ olPost('move',{code:o.code,tok:o.tok,n:o.n-1,mv,nxt,end:end==null?null:end}).then(r=>{o.sending=false;if(!r.ok){toast(r.msg||'둘 수 없었어요');o.gen=-1;}olPoll(g);}).catch(()=>{o.sending=false;toast('네트워크 오류 · 다시 불러와요');o.gen=-1;});}
+function olUndo(){const g=CUR,o=g.ol;olPost('undo',{code:o.code,tok:o.tok}).then(r=>{if(!r.ok)toast(r.msg);olPoll(g);});}
+function olUndoAns(y){const g=CUR,o=g.ol;olPost('undo_ans',{code:o.code,tok:o.tok,yes:y}).then(r=>{if(!r.ok)toast(r.msg);olPoll(g);});}
+function olResign(){const g=CUR,o=g.ol;if(!confirm('항복할까요?'))return;olPost('resign',{code:o.code,tok:o.tok}).then(r=>{if(!r.ok)toast(r.msg);olPoll(g);});}
+function olRematch(){const g=CUR,o=g.ol;olPost('rematch',{code:o.code,tok:o.tok}).then(r=>{if(!r.ok)toast(r.msg);olPoll(g);});}
+function olClaim(){const g=CUR,o=g.ol;olPost('claim',{code:o.code,tok:o.tok}).then(r=>{if(!r.ok)toast(r.msg);olPoll(g);});}
+function olLeave(){const g=CUR,o=g.ol;if(o.status==='play'&&!o.over&&o.you>=0&&!confirm('지금 나가면 기권패예요. 나갈까요?'))return;olPost('leave',{code:o.code,tok:o.tok}).catch(()=>{});olOut(g,'나갔어요');}
+function olWhy(o){const ov=o.over,me=o.you,w=ov.w,win=me>=0&&w===me;if(ov.why==='end')return w===-1?'🤝 무승부':me<0?'🏁 대국이 끝났어요':win?'🎉 승리!':'😵 패배';
+ const t={resign:win?'상대가 항복했어요':'항복했어요',leave:win?'상대가 나갔어요':'나갔어요',timeout:win?'상대 연결이 끊겼어요':'연결이 끊겼어요'}[ov.why]||'';return (win?'🎉 승리 · ':me>=0?'😵 패배 · ':'🏁 ')+t;}
+function olLobby(g){const o=g.ol,s=olLd(),S=OL_SIDE[g.k];
+ const head=`<div class="gst"><span>🌐 ${olE(g.n)} 온라인 대전</span><span>${NICK?'👤 '+olE(NICK):''}</span></div>`;
+ const back=`<button class="btn b2 full" style="margin-top:10px" onclick="olOut(CUR,'')">← 모드 선택</button>`;
+ if(!NICK)return head+`<div class="card"><div class="gq">닉네임을 먼저 정해요</div><input id="olnick" maxlength="20" placeholder="닉네임" style="width:100%;box-sizing:border-box;padding:10px;font-size:16px"><button class="btn full" style="margin-top:8px" onclick="setNick($('olnick').value);rr()">저장</button></div>${back}`;
+ const sb=(v,t)=>`<button class="btn ${o.side===v?'':'b2'}" onclick="CUR.ol.side='${v}';rr()">${t}</button>`;
+ return head+olRecHtml(o)+`${s&&s.k===g.k?`<button class="btn g full" style="margin-bottom:8px" onclick="olJoin('${s.code}',0)">↩ 방 ${s.code} 다시 들어가기</button>`:''}
+  <div class="card"><div class="gq">방 만들기</div><div class="g2b">${sb('first','선공 '+S[0].slice(0,1))}${sb('second','후공 '+S[1].slice(0,1))}${sb('random','랜덤')}</div>
+  <div class="g2b" style="margin-top:8px"><button class="btn ${o.pub?'':'b2'}" onclick="CUR.ol.pub=true;rr()">공개</button><button class="btn ${o.pub?'b2':''}" onclick="CUR.ol.pub=false;rr()">비공개 (번호로만)</button></div>
+  <button class="btn full" style="margin-top:8px" onclick="olCreate()">방 만들기</button></div>
+  <div class="card"><div class="gq">방 번호로 들어가기</div><input id="olcode" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="numeric" maxlength="5" placeholder="방 번호 5자리" value="${olE(o.code)}" oninput="CUR.ol.code=this.value" style="width:100%;box-sizing:border-box;padding:10px;font-size:16px">
+  <div class="g2b" style="margin-top:8px"><button class="btn" onclick="olJoinCode(0)">입장</button><button class="btn b2" onclick="olJoinCode(1)">관전</button></div></div>
+  <div class="card"><div class="gq">열린 방</div><div id="olList" class="m">${o.lh||'불러오는 중…'}</div></div>${back}`;}
+function olView(g,v0){const o=g.ol;if(!o.tok)return olLobby(g);const S=OL_SIDE[g.k],me=o.you,pl=me>=0,ov=o.over,sd=o.seats||[];
+ const seats=[0,1].map(i=>{const s=sd[i];return `${S[i]} ${s?olE(s.nick)+(s.on?'':' (끊김)'):'<span style="opacity:.6">대기 중…</span>'}${i===me?' <b>(나)</b>':''}`;}).join(' &nbsp;vs&nbsp; ');
+ const n0=sd[0]?sd[0].nick:'',n1=sd[1]?sd[1].nick:'';
+ const sc=n0&&n1?`🏆 이 방 전적 ${olE(n0)} <b>${o.sc[n0]||0}</b> : <b>${o.sc[n1]||0}</b> ${olE(n1)}${o.scd?' (무 '+o.scd+')':''}`:'';
+ const pr=o.prec?`📊 내 전적 ${o.prec.me[0]}승 ${o.prec.me[1]}패 ${o.prec.me[2]}무${o.prec.vs?' · 상대와 '+o.prec.vs[0]+'승 '+o.prec.vs[1]+'패 '+o.prec.vs[2]+'무':''}`:'';
+ const ask=pl&&!ov&&o.status==='play'&&o.undo>=0;
+ const line=o.status==='wait'&&!ov?'⏳ 상대를 기다리는 중 · 방 번호 <b>'+o.code+'</b>':ov?olWhy(o):!pl?'👀 관전 중':ask?(o.undo===me?'↩ 무르기 요청 중… 상대 응답을 기다려요':'↩ 상대가 무르기를 요청했어요'):OLA[g.k].seat(g)===me?'🔔 내 차례':'상대 차례를 기다리는 중';
+ let f='';if(pl&&o.status==='play'&&!ov){
+  if(ask&&o.undo!==me)f+=`<div class="g2b"><button class="btn g" onclick="olUndoAns(true)">✓ 무르기 수락</button><button class="btn b2" onclick="olUndoAns(false)">✕ 거절</button></div>`;
+  else f+=`<button class="btn b2" ${ask?'disabled':''} onclick="olUndo()">↩ 무르기 요청</button>`;
+  f+=`<button class="btn b2" onclick="olResign()">항복</button>`;}
+ if(pl&&ov)f+=`<button class="btn" onclick="olRematch()">${o.rm&&o.rm[me]?'⏳ 상대 수락 대기…':o.rm&&o.rm[1-me]?'🔁 상대가 재대결을 원해요 · 수락':'🔁 재대결 (선후공 교체)'}</button>`;
+ if(o.claim&&!ov)f=`<button class="btn g" onclick="olClaim()">상대 연결이 끊겼어요 · 승리 선언</button>`+f;
+ f+=`<button class="btn b2" onclick="olLeave()">${pl?'🚪 방 나가기':'🚪 관전 끝내기'}</button>`;
+ const bd=v0.call(g).replace(/<div class="g2b">[\s\S]*?<\/div>/,'').replace('👥 친구와','🌐 온라인');
+ const lg=(o.log||[]).slice(-5).map(olE).join('<br>');
+ return `<div class="card m" style="text-align:center;margin-bottom:8px">방 <b>${o.code}</b> · ${olE(o.gname||g.n)}${o.specs&&o.specs.length?' · 👀 '+o.specs.length:''}<br>${seats}${sc?'<br>'+sc:''}${pr?'<br>'+pr:''}<br><b>${line}</b></div>${bd}<div style="display:grid;gap:8px;margin-top:10px">${f}</div>${lg?`<div class="m" style="margin-top:10px;font-size:12px;opacity:.75;line-height:1.6">${lg}</div>`:''}`;}
+/*split:omok,othello,chess,baduk,janggi*/['omok','othello','chess','baduk','janggi'].forEach(k=>{const g=G.find(x=>x.k===k);if(g)olWrap(g);});
 // ===== 🕹️ 아케이드 =====
 function cvSetup(game,w,h,extra){show(`<div class="gst"><span>점수 <b id="csc">0</b></span><span>내 최고 ${(myBest(game.k)||0).toLocaleString()}</span></div><canvas id="cv" class="cv" width="${w}" height="${h}"></canvas>${extra||''}<div id="cmsg" class="m" style="text-align:center;margin-top:8px"></div>`);
  const c=$('cv');game.cv=c;game.cx=c.getContext('2d');game.alive=true;const loop=t=>{if(!game.alive||CUR!==game)return;game.tick(t);requestAnimationFrame(loop);};requestAnimationFrame(loop);
