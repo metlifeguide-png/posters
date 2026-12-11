@@ -666,7 +666,6 @@ function olView(g,v0){const o=g.ol;if(!o.tok)return olLobby(g);const S=OL_SIDE[g
  const bd=v0.call(g).replace(/<div class="g2b">[\s\S]*?<\/div>/,'').replace('👥 친구와','🌐 온라인');
  const lg=(o.log||[]).slice(-5).map(olE).join('<br>');
  return `<div class="card m" style="text-align:center;margin-bottom:8px">방 <b>${o.code}</b> · ${olE(o.gname||g.n)}${o.specs&&o.specs.length?' · 👀 '+o.specs.length:''}<br>${seats}${sc?'<br>'+sc:''}${pr?'<br>'+pr:''}<br><b>${line}</b></div>${bd}<div style="display:grid;gap:8px;margin-top:10px">${f}</div>${lg?`<div class="m" style="margin-top:10px;font-size:12px;opacity:.75;line-height:1.6">${lg}</div>`:''}`;}
-['omok','othello','chess','baduk','janggi'].forEach(k=>{const g=G.find(x=>x.k===k);if(g)olWrap(g);});
 // ===== 🧩 논리 퍼즐 (자동 생성 · 정답 하나인지 컴퓨터가 검사) =====
 const LG_NAMES=['민수','지영','현우','수아','태호','하은','준서','유나'];
 const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00;return w+(c>=0&&c<11172&&c%28?a:b);};
