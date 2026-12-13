@@ -1,0 +1,106 @@
+/* 🎨 뚝섬유원지 공용 다크 테마 단일 원본 (templates/theme_dark.css → /hub/theme_dark.css)
+ * 모든 독립 탭(intl·calendar·map·qr·tto·aof·blog/read)이 이 1개 파일을 공통으로 불러
+ * Linear 다크 표면 계단(#0b0e14 → #12161f → #181e2b) + 뚝섬 골드(#e5b84b) 1색으로 통일합니다.
+ * (포커 GTO/AOF 레인지 매트릭스 셀 색 --cF/--cC/--cR 등은 건드리지 않음) */
+:root {
+  --du-canvas: #0b0e14;
+  --du-s1: #12161f;
+  --du-s2: #181e2b;
+  --du-s3: #212838;
+  --du-line: rgba(255, 255, 255, .09);
+  --du-line2: rgba(255, 255, 255, .16);
+  --du-t1: #f3f5f8;
+  --du-t2: #c8d1df;
+  --du-t3: #98a4b8;
+  --du-gold: #e5b84b;
+  --du-gold2: #f0c864;
+  --du-gink: #14161a;
+  --du-gsoft: rgba(229, 184, 75, .14);
+
+  /* 각 독립 페이지의 기존 토큰 이름을 단일 다크 팔레트로 매핑 */
+  --bg: #0b0e14;
+  --paper: #0b0e14;
+  --paper2: #12161f;
+  --surface: #12161f;
+  --surface2: #181e2b;
+  --card: #12161f;
+  --pn: #12161f;
+  --line: rgba(255, 255, 255, .09);
+  --ln: rgba(255, 255, 255, .11);
+  --border: rgba(255, 255, 255, .09);
+  --pg-hair: rgba(255, 255, 255, .09);
+  --ink: #f3f5f8;
+  --text: #f3f5f8;
+  --tx: #f3f5f8;
+  --pg-text: #f3f5f8;
+  --sub: #b4bfd0;
+  --muted: #a6b2c6;
+  --mu: #a6b2c6;
+  --pg-muted: #a6b2c6;
+  --navy: #0b0e14;
+  --accent: #e5b84b;
+  --accent-soft: rgba(229, 184, 75, .14);
+  --ac: #e5b84b;
+  --gd: #e5b84b;
+  --brass: #e5b84b;
+  --sh: none;
+}
+
+html, body {
+  background: var(--du-canvas) !important;
+  color: var(--du-t1) !important;
+  color-scheme: dark;
+}
+
+/* 공통 입력·검색·셀렉트 다크 통일 */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select, textarea {
+  background: var(--du-s1) !important;
+  color: var(--du-t1) !important;
+  border-color: var(--du-line2) !important;
+}
+input::placeholder, textarea::placeholder {
+  color: var(--du-t3) !important;
+}
+
+/* 공통 카드·박스·패널·표면 하드코딩 흰색 제거 */
+.card, .box, .panel, .sheet, .modal-box, .pop,
+.sch-box, .sch-l, .sch-c, .sch-hint,
+.ev-card, .evc, .intl-card, .mcard, .pub-card,
+.cal-wrap, .cal-card, .cal-day, .day-box, .ev-row,
+.qr-card, .hand-card, .tto-card, .aof-card, .post-card, .reader {
+  background-color: var(--du-s1) !important;
+  border-color: var(--du-line) !important;
+  color: var(--du-t1) !important;
+}
+
+/* 헤더·상단 바·탭 스트립 통일 */
+header, .top, .topbar, .hdr, .nav, .tabs, .bar, .sticky-bar {
+  background-color: rgba(18, 22, 31, .95) !important;
+  border-color: var(--du-line) !important;
+  color: var(--du-t1) !important;
+}
+
+/* 링크·강조 색 통일 */
+a { color: var(--du-gold); }
+hr { border-color: var(--du-line) !important; }
+.btn.pri, button.pri { background: var(--du-gold) !important; color: var(--du-gink) !important; border-color: var(--du-gold) !important; }
+
+/* 칩·필터 버튼 기본/활성 통일 */
+.chip, .pill, .tab, .flt button, .chips button, .seg button {
+  background-color: var(--du-s1);
+  border-color: var(--du-line);
+  color: var(--du-t2);
+}
+.chip.on, .chip.active, .tab.on, .tab.active,
+.flt button.on, .chips button.on, .seg button.on, .seg button.active {
+  background-color: var(--du-gsoft) !important;
+  border-color: rgba(229, 184, 75, .5) !important;
+  color: var(--du-gold) !important;
+}
+
+/* 스크롤바 다크 통일 */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--du-canvas); }
+::-webkit-scrollbar-thumb { background: var(--du-s3); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #2e374b; }
