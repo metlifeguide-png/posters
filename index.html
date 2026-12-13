@@ -17,7 +17,18 @@
 <script>
 // 주소 뒤에 ?type= 이 없으면(= 뚝섬.kr 만 친 경우) 뚝섬유원지 홈으로 바로 이동
 // 📥 (11/06 유입) 이동하면 어디서 왔는지(구글·네이버)와 ?from= 표시가 사라지므로 홈으로 넘겨 줌
-(function(){try{if(!new URLSearchParams(location.search).get('type')){try{sessionStorage.setItem('land_rf',document.referrer||'');}catch(e){}location.replace('hub/'+location.search+location.hash);}}catch(e){}})();
+// 📲 (12/13) 카톡 인앱 브라우저면 폰 기본 브라우저로 바로 열어 로그인 유지
+(function(){try{
+  var sp=new URLSearchParams(location.search),tp=sp.get('type'),isKk=/KAKAOTALK/i.test(navigator.userAgent||'');
+  var noExt=sp.get('pgo')||sp.get('gift_go')||sp.get('gift_share');
+  if(!tp){
+    try{sessionStorage.setItem('land_rf',document.referrer||'');}catch(e){}
+    var hub=new URL('hub/'+location.search+location.hash,location.href).href;
+    if(isKk&&!noExt&&sessionStorage.getItem('kk_ext')!==hub){sessionStorage.setItem('kk_ext',hub);location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(hub);return;}
+    location.replace('hub/'+location.search+location.hash);return;
+  }
+  if(isKk&&!noExt&&sessionStorage.getItem('kk_ext')!==location.href){sessionStorage.setItem('kk_ext',location.href);location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);}
+}catch(e){}})();
 </script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
 <style>
