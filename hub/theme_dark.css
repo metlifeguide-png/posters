@@ -3,46 +3,46 @@
  * Linear 다크 표면 계단(#0b0e14 → #12161f → #181e2b) + 뚝섬 골드(#e5b84b) 1색으로 통일합니다.
  * (포커 GTO/AOF 레인지 매트릭스 셀 색 --cF/--cC/--cR 등은 건드리지 않음) */
 :root {
-  --du-canvas: #0b0e14;
-  --du-s1: #12161f;
-  --du-s2: #181e2b;
-  --du-s3: #212838;
-  --du-line: rgba(255, 255, 255, .09);
-  --du-line2: rgba(255, 255, 255, .16);
-  --du-t1: #f3f5f8;
-  --du-t2: #c8d1df;
-  --du-t3: #98a4b8;
-  --du-gold: #e5b84b;
-  --du-gold2: #f0c864;
-  --du-gink: #14161a;
-  --du-gsoft: rgba(229, 184, 75, .14);
+  --du-canvas: #0a101d;
+  --du-s1: #172136;
+  --du-s2: #202d47;
+  --du-s3: #293958;
+  --du-line: rgba(255, 255, 255, .15);
+  --du-line2: rgba(255, 255, 255, .24);
+  --du-t1: #f5f8fc;
+  --du-t2: #d4ddeb;
+  --du-t3: #a7b4ca;
+  --du-gold: #e8bc52;
+  --du-gold2: #f4cc6a;
+  --du-gink: #12151b;
+  --du-gsoft: rgba(232, 188, 82, .16);
 
-  /* 각 독립 페이지의 기존 토큰 이름을 단일 다크 팔레트로 매핑 */
-  --bg: #0b0e14;
-  --paper: #0b0e14;
-  --paper2: #12161f;
-  --surface: #12161f;
-  --surface2: #181e2b;
-  --card: #12161f;
-  --pn: #12161f;
-  --line: rgba(255, 255, 255, .09);
-  --ln: rgba(255, 255, 255, .11);
-  --border: rgba(255, 255, 255, .09);
-  --pg-hair: rgba(255, 255, 255, .09);
-  --ink: #f3f5f8;
-  --text: #f3f5f8;
-  --tx: #f3f5f8;
-  --pg-text: #f3f5f8;
-  --sub: #b4bfd0;
-  --muted: #a6b2c6;
-  --mu: #a6b2c6;
-  --pg-muted: #a6b2c6;
-  --navy: #0b0e14;
-  --accent: #e5b84b;
-  --accent-soft: rgba(229, 184, 75, .14);
-  --ac: #e5b84b;
-  --gd: #e5b84b;
-  --brass: #e5b84b;
+  /* 각 독립 페이지의 기존 토큰 이름을 선명한 다크 네이비 1톤으로 매핑 */
+  --bg: #0a101d;
+  --paper: #0a101d;
+  --paper2: #172136;
+  --surface: #172136;
+  --surface2: #202d47;
+  --card: #172136;
+  --pn: #172136;
+  --line: rgba(255, 255, 255, .15);
+  --ln: rgba(255, 255, 255, .16);
+  --border: rgba(255, 255, 255, .15);
+  --pg-hair: rgba(255, 255, 255, .15);
+  --ink: #f5f8fc;
+  --text: #f5f8fc;
+  --tx: #f5f8fc;
+  --pg-text: #f5f8fc;
+  --sub: #c3cee0;
+  --muted: #b4c1d6;
+  --mu: #b4c1d6;
+  --pg-muted: #b4c1d6;
+  --navy: #0a101d;
+  --accent: #e8bc52;
+  --accent-soft: rgba(232, 188, 82, .16);
+  --ac: #e8bc52;
+  --gd: #e8bc52;
+  --brass: #e8bc52;
   --sh: none;
 }
 
