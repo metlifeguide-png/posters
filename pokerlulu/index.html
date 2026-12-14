@@ -21,18 +21,28 @@ body{margin:0;font-family:-apple-system,'Malgun Gothic',sans-serif;background:#f
 a{color:#14724a}.btn{display:block;text-align:center;background:#14724a;color:#fff;text-decoration:none;font-weight:700;
 font-size:17px;padding:14px;border-radius:12px;margin:14px 0}.code{font-family:monospace;background:#e8efeb;padding:1px 6px;border-radius:6px}
 footer{margin:28px 0 10px;color:#7a8a82;font-size:12px}
-.lu-box{background:var(--du-s1,#172136);border:1px solid var(--du-line,rgba(255,255,255,.15));border-radius:14px;padding:16px;margin:20px 0}
+.lu-box{background:var(--du-s1,#172136);border:1px solid var(--du-line,rgba(255,255,255,.15));border-radius:14px;padding:16px;margin:16px 0}
 .lu-f{margin-bottom:10px}.lu-f label{display:block;font-size:13px;font-weight:700;margin-bottom:4px;color:var(--du-t2,#d4ddeb)}
-.lu-f input[type=text],.lu-f input[type=url]{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:#0a101d;color:#f5f8fc;font-size:14px}
-.lu-pick{display:inline-block;padding:10px 14px;border-radius:10px;background:#202d47;border:1px solid rgba(255,255,255,.22);color:#f5f8fc;font-size:14px;font-weight:700;cursor:pointer}
+.lu-f input[type=text],.lu-f input[type=url],.lu-f input[type=date],.lu-f input[type=time],.lu-f textarea{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:#0a101d;color:#f5f8fc;font-size:14px;font-family:inherit}
+.lu-f textarea{resize:vertical;line-height:1.5}
+.lu-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lu-pick,.lu-rm{display:inline-block;padding:9px 14px;border-radius:10px;background:#202d47;border:1px solid rgba(255,255,255,.22);color:#f5f8fc;font-size:13.5px;font-weight:700;cursor:pointer}
+.lu-rm{margin-left:6px;color:#ff8f92}
 .lu-go{width:100%;border:0;border-radius:11px;padding:13px;background:#e8bc52;color:#12151b;font-size:15px;font-weight:800;cursor:pointer;margin-top:6px}
-.lu-go:disabled{opacity:.6}.lu-msg{font-size:13px;margin-top:8px;color:#f4cc6a}
-.lu-item{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);margin-top:8px}
-.lu-item img{width:44px;height:56px;object-fit:cover;border-radius:6px;flex:none;background:#0a101d}
-.lu-item .in{flex:1;min-width:0}.lu-item .in b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lu-item .in small{display:block;font-size:12px;color:#a7b4ca;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lu-item .ac{display:flex;gap:6px;flex:none}.lu-item .ac button{border:0;border-radius:8px;padding:7px 10px;font-size:12.5px;font-weight:800;cursor:pointer}
-.lu-item .ac .kk{background:#fee500;color:#191919}.lu-item .ac .cp{background:#202d47;color:#f5f8fc;border:1px solid rgba(255,255,255,.18)}
+.lu-go:disabled{opacity:.6}.lu-cancel{width:100%;border:1px solid rgba(255,255,255,.2);border-radius:11px;padding:10px;background:#202d47;color:#f5f8fc;font-size:14px;font-weight:700;cursor:pointer;margin-top:6px;display:none}
+.lu-msg{font-size:13px;margin-top:8px;color:#f4cc6a}
+.lu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:14px}
+.lu-card{background:#172136;border:1px solid rgba(255,255,255,.15);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.lu-card .po{width:100%;max-height:280px;object-fit:contain;background:#0a101d;display:block}
+.lu-card .bd{padding:12px 14px;flex:1}
+.lu-card .bd b{display:block;font-size:15.5px;line-height:1.35;color:#f5f8fc}
+.lu-card .bd .wh{font-size:12.5px;color:#f4cc6a;font-weight:700;margin-top:4px}
+.lu-card .bd .tx{font-size:13.5px;color:#d4ddeb;white-space:pre-wrap;line-height:1.5;margin-top:6px}
+.lu-card .bd .lk{display:block;text-align:center;margin-top:10px;padding:10px;border-radius:9px;background:#202d47;border:1px solid rgba(255,255,255,.18);color:#f5f8fc;text-decoration:none;font-weight:700;font-size:13.5px}
+.lu-card .bar{display:flex;border-top:1px solid rgba(255,255,255,.12)}
+.lu-card .bar button{flex:1;border:0;border-right:1px solid rgba(255,255,255,.12);background:transparent;color:#d4ddeb;padding:11px 6px;font-size:13px;font-weight:700;cursor:pointer}
+.lu-card .bar button:last-child{border-right:0}
+.lu-card .bar button.sh{color:#fee500;font-weight:800}.lu-card .bar button.dl{color:#ff8f92}
 </style>
 <link rel="stylesheet" href="/hub/theme_dark.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
@@ -74,65 +84,116 @@ footer{margin:28px 0 10px;color:#7a8a82;font-size:12px}
 <div class="ev"><b>Q. 포커룰루에서 이기면 돈이나 경품을 받나요?</b><p>아니요. 포커룰루는 현금 도박이 아닌 소셜 게임이고 경품을 주지 않아요.</p></div>
 <a class="btn" href="https://pokerlulu.com/guild/code/F46FDEAD509E" target="_blank" rel="noopener">뚝섬유원지 길드 가입하기</a>
 
-<h2>포커룰루 카톡 공유 카드 만들기</h2>
+<h2>포커룰루 카톡 공유 카드 (참가 없이 바로가기)</h2>
 <div class="lu-box" id="luBox">
-  <div class="sub" style="margin-bottom:12px">참가 기능 없이 <b>포스터 + 포커룰루 바로가기 버튼 1개</b>만 카톡 카드로 보낼 수 있어요. 클릭하면 폰 기본 브라우저로 바로 룰루가 열려요.</div>
+  <div class="sub" id="luHead" style="margin-bottom:12px">참가 기능 없이 <b>포스터 · 메시지 · 포커룰루 바로가기</b>만 카드로 만들어 카톡방에 바로 보낼 수 있어요.</div>
+  <div class="lu-f"><label for="luTitle">제목 *</label><input id="luTitle" type="text" maxlength="60" placeholder="예: 뚝섬유원지 × 포커룰루 스페셜데이"></div>
+  <div class="lu-f lu-2">
+    <div><label for="luDt">날짜 (선택)</label><input id="luDt" type="date"></div>
+    <div><label for="luTm">시작 시각 (선택)</label><input id="luTm" type="time"></div>
+  </div>
+  <div class="lu-f"><label for="luDesc">메시지 · 내용 (선택)</label><textarea id="luDesc" rows="3" maxlength="300" placeholder="카톡 카드와 화면에 보일 안내 메시지를 적어 주세요 (여러 줄 가능)"></textarea></div>
   <div class="lu-f">
-    <label for="luFile">포스터 이미지 (JPG·PNG·GIF)</label>
-    <label class="lu-pick" for="luFile">포스터 사진 고르기</label>
+    <label for="luFile">포스터 (선택 · JPG·PNG·GIF)</label>
+    <div id="luPrevW" style="display:none;margin-bottom:8px"><img id="luPrev" alt="포스터 미리보기" style="width:100%;max-height:220px;object-fit:contain;border-radius:10px;background:#0a101d;border:1px solid rgba(255,255,255,.15)"></div>
+    <label class="lu-pick" id="luPickL" for="luFile">포스터 사진 고르기</label>
+    <button type="button" class="lu-rm" id="luRm" style="display:none">포스터 빼기</button>
     <input id="luFile" type="file" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden">
-    <div id="luPrevW" style="display:none;margin-top:8px"><img id="luPrev" alt="" style="max-height:150px;border-radius:8px;border:1px solid rgba(255,255,255,.15)"></div>
   </div>
-  <div class="lu-f"><label for="luUrl">포커룰루 바로가기 주소 *</label><input id="luUrl" type="url" placeholder="https://pokerlulu.com/tournament/..."></div>
-  <div class="lu-f"><label for="luTitle">카드 제목</label><input id="luTitle" type="text" maxlength="60" placeholder="예: 뚝섬유원지 × 포커룰루 스페셜데이"></div>
-  <div class="lu-f" style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px">
-    <div><label for="luDesc">짧은 설명 (선택)</label><input id="luDesc" type="text" maxlength="160" placeholder="예: 12/14(월) 15시 · 150장 GTD"></div>
-    <div><label for="luBtn">버튼 문구</label><input id="luBtn" type="text" maxlength="20" value="토너먼트 바로가기"></div>
+  <div class="lu-f lu-2">
+    <div><label for="luBtn">버튼 이름</label><input id="luBtn" type="text" maxlength="20" value="토너먼트 바로가기"></div>
+    <div><label for="luUrl">포커룰루 주소 *</label><input id="luUrl" type="url" placeholder="https://pokerlulu.com/tournament/..."></div>
   </div>
-  <button type="button" class="lu-go" id="luGo">카드 만들고 카톡으로 보내기</button>
+  <button type="button" class="lu-go" id="luGo">카드 만들고 카톡방에 공유</button>
+  <button type="button" class="lu-cancel" id="luCancel">수정 취소</button>
   <div class="lu-msg" id="luMsg"></div>
-  <div id="luList" style="margin-top:14px"></div>
 </div>
+<div class="lu-grid" id="luList"></div>
 <script>
 (function(){
-  var API="https://211-233-211-164.sslip.io",BASE="https://xn--bc2b73r.kr",B64="";
+  var API="https://211-233-211-164.sslip.io",BASE="https://xn--bc2b73r.kr",B64="",EDIT="",KEEP=true,ROWS=[];
   var $=function(i){return document.getElementById(i);};
   var tok=function(){try{return localStorage.getItem("mtok")||"";}catch(e){return "";}};
+  var myNick=function(){try{return localStorage.getItem("mnick")||"";}catch(e){return "";}};
   var esc=function(s){return String(s||"").replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});};
-  if(!tok())$("luMsg").textContent="뚝섬 홈페이지에 로그인하면 새 카드를 만들 수 있어요 (아래 기존 카드는 바로 공유 가능).";
+  var whenTxt=function(r){
+    if(!r.dt)return r.tm||"";
+    var wd="일월화수목금토",d=new Date(r.dt+"T00:00");
+    var ds=isNaN(d)?r.dt:(d.getMonth()+1)+"/"+d.getDate()+"("+wd[d.getDay()]+")";
+    return r.tm?ds+" "+r.tm:ds;
+  };
+  if(!tok())$("luMsg").textContent="뚝섬 홈페이지에 로그인하면 새 카드를 만들거나 수정할 수 있어요 (아래 카드는 바로 공유 가능).";
+  function paintPrev(src){
+    if(src){$("luPrev").src=src;$("luPrevW").style.display="block";$("luPickL").textContent="다른 포스터 고르기";$("luRm").style.display="inline-block";}
+    else{$("luPrevW").style.display="none";$("luPrev").removeAttribute("src");$("luPickL").textContent="포스터 사진 고르기";$("luRm").style.display="none";}
+  }
+  function resetForm(){
+    EDIT="";B64="";KEEP=true;
+    $("luTitle").value="";$("luDt").value="";$("luTm").value="";$("luDesc").value="";$("luBtn").value="토너먼트 바로가기";$("luUrl").value="";$("luFile").value="";
+    $("luGo").textContent="카드 만들고 카톡방에 공유";$("luCancel").style.display="none";paintPrev("");
+  }
+  $("luCancel").onclick=function(){resetForm();$("luMsg").textContent="";};
+  $("luRm").onclick=function(){B64="";KEEP=false;$("luFile").value="";paintPrev("");};
   $("luFile").addEventListener("change",function(){
-    var f=this.files&&this.files[0];if(!f){B64="";$("luPrevW").style.display="none";return;}
+    var f=this.files&&this.files[0];if(!f)return;
     if(f.size>8*1024*1024){$("luMsg").textContent="이미지는 8MB 이하로 올려 주세요.";this.value="";return;}
-    var fr=new FileReader();fr.onload=function(){B64=String(fr.result||"");$("luPrev").src=B64;$("luPrevW").style.display="block";};fr.readAsDataURL(f);
+    var fr=new FileReader();fr.onload=function(){B64=String(fr.result||"");KEEP=true;paintPrev(B64);};fr.readAsDataURL(f);
   });
-  function goShare(u){try{window.top.location.href=u;}catch(e){location.href=u;}}
+  function openShare(code,fallbackUrl){
+    try{if(window.top&&typeof window.top.luluShare==="function"){window.top.luluShare(code);return;}}catch(e){}
+    try{window.top.location.href=fallbackUrl;}catch(e){location.href=fallbackUrl;}
+  }
   function loadList(){
     if(!API||API.indexOf("__")===0)return;
     fetch(API+"/api/lulu/list").then(function(r){return r.json();}).then(function(rows){
-      if(!Array.isArray(rows)||!rows.length){$("luList").innerHTML="";return;}
-      $("luList").innerHTML='<div style="font-size:13px;font-weight:700;color:#c3cee0;margin-bottom:6px">최근 만든 포커룰루 카드</div>'+rows.slice(0,8).map(function(r){
+      ROWS=Array.isArray(rows)?rows:[];
+      if(!ROWS.length){$("luList").innerHTML="";return;}
+      var me=myNick();
+      $("luList").innerHTML=ROWS.map(function(r){
+        var wh=whenTxt(r),po=r.poster_url||"",can=!!tok()&&(!r.owner||r.owner===me||me==="구우"||me==="방장봇");
         var sh=(r.hub||(BASE+"/hub/"))+"?lulu_share="+encodeURIComponent(r.code);
-        return '<div class="lu-item">'+(r.img_url?'<img src="'+esc(r.img_url)+'" alt="">':'')
-          +'<div class="in"><b>'+esc(r.title)+'</b><small>'+esc(r.btn)+' · '+esc(r.created)+'</small></div>'
-          +'<div class="ac"><button type="button" class="kk" data-sh="'+esc(sh)+'">카톡 카드</button><button type="button" class="cp" data-cp="'+esc(r.card_url)+'">링크</button></div></div>';
+        return '<div class="lu-card">'+(po?'<img class="po" src="'+esc(po)+'" alt="포스터">':'')
+          +'<div class="bd"><b>'+esc(r.title)+'</b>'+(wh?'<div class="wh">'+esc(wh)+'</div>':'')
+          +(r.desc?'<div class="tx">'+esc(r.desc)+'</div>':'')
+          +'<a class="lk" href="'+esc(r.card_url)+'" target="_blank" rel="noopener">'+esc(r.btn)+'</a></div>'
+          +'<div class="bar">'
+          +(can?'<button type="button" data-ed="'+esc(r.code)+'">수정</button><button type="button" class="dl" data-dl="'+esc(r.code)+'">삭제</button>':'')
+          +'<button type="button" class="sh" data-sh="'+esc(r.code)+'" data-su="'+esc(sh)+'">카드로 공유</button></div></div>';
       }).join("");
-      $("luList").querySelectorAll("[data-sh]").forEach(function(b){b.onclick=function(){goShare(b.dataset.sh);};});
-      $("luList").querySelectorAll("[data-cp]").forEach(function(b){b.onclick=function(){
-        var u=b.dataset.cp;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){$("luMsg").textContent="주소를 복사했어요: "+u;},function(){prompt("주소를 복사하세요",u);});
+      $("luList").querySelectorAll("[data-sh]").forEach(function(b){b.onclick=function(){openShare(b.dataset.sh,b.dataset.su);};});
+      $("luList").querySelectorAll("[data-ed]").forEach(function(b){b.onclick=function(){
+        var r=ROWS.find(function(x){return x.code===b.dataset.ed;});if(!r)return;
+        EDIT=r.code;B64="";KEEP=true;
+        $("luTitle").value=r.title||"";$("luDt").value=r.dt||"";$("luTm").value=r.tm||"";$("luDesc").value=r.desc||"";
+        $("luBtn").value=r.btn||"토너먼트 바로가기";$("luUrl").value=r.url||"";
+        paintPrev(r.poster_url||"");$("luGo").textContent="수정 저장";$("luCancel").style.display="block";
+        $("luBox").scrollIntoView({behavior:"smooth"});
+      };});
+      $("luList").querySelectorAll("[data-dl]").forEach(function(b){b.onclick=function(){
+        if(!confirm("이 카드를 삭제할까요?"))return;
+        fetch(API+"/api/lulu/del/"+encodeURIComponent(b.dataset.dl),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:tok()})})
+          .then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.detail||"삭제 실패");return d;});})
+          .then(function(){$("luMsg").textContent="삭제했어요.";if(EDIT===b.dataset.dl)resetForm();loadList();})
+          .catch(function(e){$("luMsg").textContent=e.message||"삭제 실패";});
       };});
     }).catch(function(){});
   }
   $("luGo").onclick=function(){
     var t=tok();if(!t){$("luMsg").textContent="먼저 뚝섬 홈페이지에서 로그인해 주세요.";return;}
-    var url=($("luUrl").value||"").trim();
-    if(!/^https?:\/\/([a-z0-9-]+\.)?pokerlulu\.com(\/|\?|$)/i.test(url)){$("luMsg").textContent="포커룰루 주소(https://pokerlulu.com/...)만 넣을 수 있어요.";return;}
-    var btn=$("luGo");btn.disabled=true;btn.textContent="카드 만드는 중...";$("luMsg").textContent="";
-    fetch(API+"/api/lulu/make",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
-      token:t,url:url,title:$("luTitle").value,desc:$("luDesc").value,btn:$("luBtn").value,img_b64:B64
-    })}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.detail||"만들기 실패");return d;});})
-    .then(function(d){$("luMsg").textContent="카드를 만들었어요! 카톡 공유 창으로 이동합니다.";loadList();if(d.share_url)setTimeout(function(){goShare(d.share_url);},400);})
-    .catch(function(e){$("luMsg").textContent=e.message||"오류가 났어요";})
-    .finally(function(){btn.disabled=false;btn.textContent="카드 만들고 카톡으로 보내기";});
+    var url=($("luUrl").value||"").trim(),title=($("luTitle").value||"").trim();
+    if(!title){$("luMsg").textContent="제목을 입력해 주세요.";$("luTitle").focus();return;}
+    if(!/^https?:\/\/([a-z0-9-]+\.)?pokerlulu\.com(\/|\?|$)/i.test(url)){$("luMsg").textContent="포커룰루 주소(https://pokerlulu.com/...)만 넣을 수 있어요.";$("luUrl").focus();return;}
+    var btn=$("luGo"),isEd=!!EDIT,ep=isEd?(API+"/api/lulu/edit/"+encodeURIComponent(EDIT)):(API+"/api/lulu/make");
+    btn.disabled=true;btn.textContent=isEd?"저장 중...":"카드 만드는 중...";$("luMsg").textContent="";
+    fetch(ep,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+      token:t,url:url,title:title,dt:$("luDt").value,tm:$("luTm").value,desc:$("luDesc").value,btn:$("luBtn").value,img_b64:B64,keep_img:KEEP
+    })}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.detail||"저장 실패");return d;});})
+    .then(function(d){
+      resetForm();loadList();
+      if(isEd){$("luMsg").textContent="수정했어요.";}
+      else{$("luMsg").textContent="카드를 만들었어요! 카톡 공유 창을 엽니다.";setTimeout(function(){openShare(d.code,d.share_url);},250);}
+    }).catch(function(e){$("luMsg").textContent=e.message||"오류가 났어요";})
+    .finally(function(){btn.disabled=false;btn.textContent=EDIT?"수정 저장":"카드 만들고 카톡방에 공유";});
   };
   loadList();
 })();
