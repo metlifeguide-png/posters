@@ -677,7 +677,7 @@ const fdIn={
 };
 
 // 사다리 타기
-G.push(Object.assign({k:'ladder',cat:'대전·도구',e:'🪜',n:'사다리 타기',d:'순서·벌칙·밥값 정하기 · 공평 봉인',
+G.push({k:'ladder',cat:'대전·도구',e:'🪜',n:'사다리 타기',d:'순서·벌칙·밥값 정하기 · 공평 봉인',
  COL:['#e4572e','#2e86de','#20bf6b','#f7b731','#8854d0','#eb3b5a','#0fb9b1','#fa8231','#7f8fa6','#a55eea'],
  MAX:10,IN:{n:'ldInN',r:'ldInR'},
  start(){
@@ -819,10 +819,10 @@ G.push(Object.assign({k:'ladder',cat:'대전·도구',e:'🪜',n:'사다리 타�
    ${all?`<div class="card" style="margin-top:10px">${N.map((s,i)=>`<div class="row"><b style="color:${C(i)}">${esc(s)}</b><span>→ ${esc(R[g.map[i]])}</span></div>`).join('')}</div>`:''}
    <div class="g2b" style="margin-top:10px"><button class="btn" onclick="CUR.all()" ${all?'disabled style="opacity:.5"':''}>결과 한번에 보기</button><button class="btn b2" onclick="CUR.toggle()">${g.hide?'사다리 보기':'사다리 가리기'}</button></div>
    <div class="g2b"><button class="btn" onclick="CUR.busy||CUR.go()">새 사다리</button><button class="btn b2" onclick="if(!CUR.busy){CUR.game=null;rr()}">이름·결과 수정</button></div>`;
- }},fdIn));
+ },...fdIn});
 
 // 룰렛
-G.push(Object.assign({k:'roulette',cat:'대전·도구',e:'🎡',n:'룰렛 돌리기',d:'이름 넣고 한 명 뽑기 · 공평 봉인',
+G.push({k:'roulette',cat:'대전·도구',e:'🎡',n:'룰렛 돌리기',d:'이름 넣고 한 명 뽑기 · 공평 봉인',
  MAX:20,IN:{n:'rlIn'},
  WC:['#e05a5a','#e8a33d','#3a9d3f','#2f80ed','#8e5bd8','#d65db1','#17a2b8','#9a5a2a'],
  start(){
@@ -863,7 +863,7 @@ G.push(Object.assign({k:'roulette',cat:'대전·도구',e:'🎡',n:'룰렛 돌�
    <button class="fd-btn fd-gold ${N.length>=2?'':'fd-dim'}" onclick="CUR.fair()" ${this.fbusy||lk?'disabled':''}>${this.fbusy?'봉인 만드는 중…':'🔒 공평 봉인 · 카톡 공유'}</button>
    <div class="fd-note">만든 사람도 결과를 못 봐요. 카톡방의 다른 멤버가 처음 열 때 서버가 한 번만 추첨해요.</div>
    <button id="rlbtn" class="fd-btn fd-sub ${N.length>=2?'':'fd-dim'}" onclick="CUR.go()" ${lk?'disabled':''}>${lk?'돌아가는 중…':'혼자 돌리기'}</button>`;
- }},fdIn));
+ },...fdIn});
 // ===== 공통: 마지막 수 표시 · 극악 난이도 =====
 const AI_DELAY=1000;   // 내가 둔 뒤 AI가 두기까지 텀(ms)
 const HELL_DELAY=150;  // 극악은 AI가 직접 오래 생각하므로 텀을 짧게
