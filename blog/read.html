@@ -14,7 +14,7 @@ body{background:var(--bg)}
 .rb button:active{background:var(--line)}
 .rb .ttl{flex:1;text-align:center;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rb .fs{font-size:13px;color:var(--sub);padding:6px 7px}.rb .fs b{font-size:17px}
-.prog{height:3px;background:var(--line)}.prog i{display:block;height:100%;width:0;background:var(--felt2);transition:width .1s}
+.prog{height:3px;background:var(--line)}.prog i{display:block;height:100%;width:0;background:var(--du-gold);transition:width .1s}
 /* 첫 화면 */
 .home{max-width:760px;margin:0 auto;padding:18px 16px 40px}
 .home h1{font-size:24px;margin:6px 0 4px}.home .sub{color:var(--sub);font-size:14px;margin:0 0 18px}
@@ -25,7 +25,7 @@ body{background:var(--bg)}
 .lvc:active{border-color:var(--felt2)}
 .lvc .bd{flex:0 0 52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:15px}
 .lvc .tx{flex:1;min-width:0}.lvc .nm{font-weight:700;font-size:16.5px}.lvc .ds{color:var(--sub);font-size:13px;line-height:1.45;margin-top:2px}
-.lvc .pb{height:5px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}.lvc .pb i{display:block;height:100%;background:var(--felt2)}
+.lvc .pb{height:5px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}.lvc .pb i{display:block;height:100%;background:var(--du-gold)}
 .lvc .ct{font-size:12.5px;color:var(--sub);white-space:nowrap}
 .bg-w{background:var(--w)}.bg-b{background:var(--b)}.bg-i{background:var(--i)}.bg-a{background:var(--a)}.bg-e{background:var(--e)}.bg-p{background:var(--p)}.bg-r{background:var(--r)}.bg-m{background:var(--m)}
 /* 읽기 */
@@ -53,7 +53,7 @@ body{background:var(--bg)}
 .sheet ol{list-style:none;margin:0;padding:6px 0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .sheet li button{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:0;background:none;font:inherit;color:var(--ink);padding:10px 16px;cursor:pointer;line-height:1.45;font-size:15px}
 .sheet li button .k{flex:0 0 26px;color:var(--sub);font-size:13px;padding-top:2px;text-align:right}
-.sheet li button .ok{flex:0 0 16px;color:var(--felt2);font-weight:800}
+.sheet li button .ok{flex:0 0 16px;color:var(--du-gold);font-weight:800}
 .sheet li.cur button{background:var(--tip);font-weight:700}
 .sheet li.done button .tt{color:var(--sub)}
 /* 11/06 dsunify: 위 줄은 흰 칸이라 글씨 진하게 · 바탕 위 설명은 옅은 남색 */
@@ -61,6 +61,9 @@ body{background:var(--bg)}
 /* 11/07 글 칸은 흰 카드: 글씨가 진한 색이라 카드가 없으면 남색 바탕에 묻힘 */
 .page article{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 20px}
 @media (max-width:560px){.page{padding:14px 10px 24px}.page>.meta,.page>h1{margin-left:6px;margin-right:6px}.page article{padding:16px 14px;border-radius:12px}}
+/* 12/15 다크 명암: style.css 의 :root:not(.x) 흰 카드 토큰은 theme_dark.css(:root)보다 명시도가 높아 안 덮임 → 여기서 공용 다크 토큰으로 연결 (목차 시트 어두운 바탕+어두운 글씨, 흰 카드 해결) */
+:root:not(.x):not(.y){--bg:var(--du-canvas);--card:var(--du-s1);--ink:var(--du-t1);--sub:var(--du-t3);--line:var(--du-line);--felt:var(--du-s3);--tip:var(--du-s2);--key:var(--du-s2);--mark:var(--du-gsoft);--why:rgba(110,168,254,.16);--whyline:#6ea8fe;--warn:rgba(255,123,125,.16);--warnline:#ff7b7d}
+summary,.learn .h,.sec.key h2{color:var(--du-gold)}
 </style>
 <link rel="stylesheet" href="/hub/theme_dark.css">
 </head>
