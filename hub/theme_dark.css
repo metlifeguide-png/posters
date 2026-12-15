@@ -161,6 +161,12 @@ hr { border-color: var(--du-line) !important; }
 .sch-c .t span { background: #22304c !important; color: #e2eaf8 !important; }
 
 /* 스크롤바 다크 통일 */
+/* 12/15 1차 정비: 표준 속성도 지정 — Firefox·최신 Chrome/Edge·모바일에서 흰 트랙이 튀지 않게
+ * (scrollbar-width:none 을 클래스로 준 칩 줄 등은 선택자가 더 구체적이라 그대로 숨김 유지) */
+html, body, * {
+  scrollbar-color: #293958 #0a101d;
+  scrollbar-width: thin;
+}
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: var(--du-canvas); }
 ::-webkit-scrollbar-thumb { background: var(--du-s3); border-radius: 4px; }
