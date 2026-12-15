@@ -77,6 +77,8 @@ body{color:var(--chalk);background:radial-gradient(90% 520px at 50% -80px,rgba(8
 /* 11/14 전국 수집 펍(포스터 없음)·가맹점 */
 .tg.fr{color:#6ea8fe;background:rgba(110,168,254,.16)}
 .tg.sc{color:var(--du-t3);background:var(--du-s2)}
+/* 12/15 1차 정비: '포스터 없음' 배지 — 글씨 #dbe3f0 / 바탕 #2a3a5c (8.75:1) + 얇은 테두리로 카드 바탕과 구분 */
+.card .tg.sc{color:#dbe3f0;background:#2a3a5c;border:1px solid rgba(255,255,255,.16);font-weight:700}
 .nolb2 .leaflet-tooltip.lb2{display:none}
 .leaflet-tooltip.lb2{color:#475569;border-color:#cbd5e1}
 </style>
@@ -119,6 +121,14 @@ function full(on){document.body.classList.toggle('full',on);
 document.getElementById('full').onclick=()=>full(true);
 document.getElementById('fx').onclick=()=>full(false);
 let SHOW=[];
+/* 12/15: 첫 화면은 한국 좌표만으로 맞춤 (해외·잘못된 좌표가 섞여 동아시아 전체로 줄어들던 것) · 첫 화면 줌 7~11 */
+const KR=x=>x.lat>=32.9&&x.lat<=38.9&&x.lng>=124&&x.lng<=132;
+function fitShow(init){const kr=SHOW.filter(i=>KR(V[i])),ids=kr.length?kr:SHOW;
+  if(init&&!kr.length){map.setView([36.4,127.9],7,{animate:false});return;}
+  if(ids.length===1){map.setView([V[ids[0]].lat,V[ids[0]].lng],init?11:15);return;}
+  const b=L.latLngBounds(ids.map(i=>[V[i].lat,V[i].lng]));
+  if(init){const z=Math.min(11,Math.max(7,map.getBoundsZoom(b,false,L.point(48,48))));map.setView(b.getCenter(),z,{animate:false});}
+  else map.fitBounds(b,{padding:[24,24],maxZoom:15});}
 function pick(i,fly){SEL=i;if(fly){map.setView([V[i].lat,V[i].lng],16);MK[i].openPopup();}
   document.querySelectorAll('.card').forEach(c=>c.classList.toggle('on',+c.dataset.i===i));
   if(!fly){const c=document.querySelector(`.card[data-i="${i}"]`);if(c){const r=c.getBoundingClientRect(),t=document.querySelector('.top').getBoundingClientRect().bottom;
@@ -135,7 +145,7 @@ function draw(fit){
     Object.keys(g).sort().forEach(k=>{h+=`<div class="sec">${esc(k)} · ${g[k].length}</div>`+g[k].map(card).join('');});}
   document.getElementById('list').innerHTML=h;
   document.querySelectorAll('.card').forEach(c=>c.onclick=()=>pick(+c.dataset.i,true));   // 지도가 위에 고정돼 있어 화면은 그대로 · 지도만 그 매장으로
-  if(fit&&SHOW.length){if(SHOW.length===1)map.setView([V[SHOW[0]].lat,V[SHOW[0]].lng],15);else map.fitBounds(L.latLngBounds(SHOW.map(i=>[V[i].lat,V[i].lng])),{padding:[24,24],maxZoom:15});}
+  if(fit&&SHOW.length)fitShow(fit==='init');   // 검색 결과 맞춤도 한국 좌표 우선(한국 밖 결과만 있으면 그대로)
 }
 document.addEventListener('click',ev=>{const b=ev.target.closest('.pbtn');if(!b)return;ev.stopPropagation();
   const o=document.createElement('div');o.className='plb';o.innerHTML=`<span>×</span><img alt="포스터" src="${esc(b.dataset.img)}">`;
@@ -149,7 +159,7 @@ document.getElementById('me').onclick=()=>{const b=document.getElementById('me')
     L.circleMarker([ME.lat,ME.lng],{radius:7,color:'#fff',weight:2.5,fillColor:'#2563eb',fillOpacity:1}).addTo(map).bindTooltip('내 위치');
     map.setView([ME.lat,ME.lng],13);draw(false);},
     ()=>{b.textContent='내 근처';alert('위치 권한을 허용해야 근처 매장을 볼 수 있어요');},{enableHighAccuracy:false,timeout:8000});};
-draw(true);
+draw('init');
 </script>
 <script>/*__land__*/(function(){try{if(!window.ttAct){var TA={};window.ttAct=function(a){try{if(TA[a]||/bot|crawl|spider|slurp|yeti|lighthouse|headless/i.test(navigator.userAgent))return;TA[a]=1;var v='',n='';try{v=localStorage.getItem('vid')||'';n=localStorage.getItem('nick')||'';}catch(e){}fetch("https://211-233-211-164.sslip.io/api/visit",{method:'POST',headers:{'Content-Type':'application/json','ngrok-skip-browser-warning':'1'},body:JSON.stringify({a:a,p:"\ud640\ub364\uc9c0\ub3c4",n:n,v:v}),keepalive:true}).catch(function(){});}catch(e){}};}if(window.top!==window.self||/bot|crawl|spider|slurp|yeti|lighthouse|headless/i.test(navigator.userAgent))return;var v='',n='';try{v=localStorage.getItem('vid');if(!v){v=Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem('vid',v);}n=localStorage.getItem('nick')||'';}catch(e){}var f=(new URLSearchParams(location.search).get('from')||'').slice(0,30),rf=document.referrer||'',own=false;try{own=!!rf&&new URL(rf).host===location.host;}catch(e){}var b={p:"\ud640\ub364\uc9c0\ub3c4",n:n,v:v};if(f||!own){b.l=1;b.from=f;b.rf=own?'':rf.slice(0,200);}fetch("https://211-233-211-164.sslip.io/api/visit",{method:'POST',headers:{'Content-Type':'application/json','ngrok-skip-browser-warning':'1'},body:JSON.stringify(b),keepalive:true}).catch(function(){});}catch(e){}})();</script>
 </body>
