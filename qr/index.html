@@ -28,7 +28,7 @@ input[type=text],input[type=number],select{background:var(--pn);border:1px solid
 .blf input{font-size:19px;padding:8px;font-variant-numeric:tabular-nums}.blf input.au{color:var(--ac);font-style:italic}
 .blq{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
 .blq button{flex:none;border:1px solid var(--ln);background:var(--bg);border-radius:16px;padding:5px 10px;font-size:13px;cursor:pointer;white-space:nowrap;font-variant-numeric:tabular-nums}
-.blq button.on{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700}
+.blq button.on{background:var(--ac);border-color:var(--ac);color:var(--du-gink);font-weight:700}
 .ln{display:flex;align-items:center;gap:6px;padding:3px 0;transition:opacity .2s}
 .ln b{width:92px;flex:none;color:var(--mu);font-weight:600;font-size:14px;white-space:nowrap}
 .ln input{flex:1;min-width:0;font-size:19px;padding:9px;caret-color:var(--gd)}
@@ -43,7 +43,7 @@ input[type=text],input[type=number],select{background:var(--pn);border:1px solid
 #kp button:disabled{opacity:.18;cursor:default;filter:grayscale(1)}#kp button:disabled:active{background:var(--pn)}
 #kl .st{color:var(--tx);font-weight:700}#kl .bad{color:var(--rd);font-weight:700}
 #kp .p{font-size:12.5px;color:var(--gd);font-weight:700}
-#kp .u{color:var(--bl);font-weight:700}#kp .a{font-weight:700;font-size:15px}#kp .e b,#kp .d b{font-size:24px}#kp .e{background:var(--ac);color:#fff;grid-column:6;grid-row:3/5;height:auto;font-size:13px;font-weight:700;line-height:1.4;white-space:nowrap}
+#kp .u{color:var(--bl);font-weight:700}#kp .a{font-weight:700;font-size:15px}#kp .e b,#kp .d b{font-size:24px}#kp .e{background:var(--ac);color:var(--du-gink);grid-column:6;grid-row:3/5;height:auto;font-size:13px;font-weight:700;line-height:1.4;white-space:nowrap}
 .k9{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;margin-bottom:6px}
 .kg{display:grid;grid-template-columns:1fr 1.85fr;gap:8px}
 .kl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 5px}.kr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) minmax(0,1.6fr);gap:6px 5px;grid-template-rows:repeat(4,38px)}#kp .kr .s{grid-row:2/4;height:auto}#kp .kr .j{grid-column:5;grid-row:2;height:auto}#kp .kr .q{grid-column:5;grid-row:3;height:auto}#kp .kr .fx{grid-column:1/6;grid-row:4;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#kp .kr .d{grid-row:1/3;grid-column:6;height:auto;font-size:13px;font-weight:700;line-height:1.4;white-space:nowrap}
@@ -63,7 +63,7 @@ input[type=text],input[type=number],select{background:var(--pn);border:1px solid
 .rv{margin-top:8px;border-top:1px solid var(--ln);padding-top:8px}.rv .rr{padding:6px 0;border-bottom:1px solid var(--ln);font-size:15px}.rv .rr:last-child{border:0}.rv .rr b{display:inline-block;min-width:38px;color:var(--ac)}.rv .eq{font-weight:700;color:var(--gd)}.rv .nt{font-size:13px;color:var(--mu)}
 [hidden]{display:none!important}
 /* 11/06 디자인 통일 dsunify (DESIGN.md): 바탕은 홈과 같은 남색, 칸은 흰색(밝게)·남색 카드(어둡게) · 강조 파랑·금색 · Pretendard. 이 블록만 지우면 예전 모양 */
-:root{--bg:#f2f4f7;--pn:#fff;--ln:#e3e7ee;--tx:#141b2b;--mu:#667085;--ac:#2457c5;--gd:#9a7420;--rd:#e5484d;--bl:#2457c5;--page:#0b1426}
+:root{--bg:#f2f4f7;--pn:#fff;--ln:#e3e7ee;--tx:#141b2b;--mu:#667085;--ac:#2457c5;--gd:#9a7420;--rd:#ff7b7d;--bl:#6ea8fe;--page:#0b1426}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121e35;--pn:#1a2945;--ln:#2a3a5c;--tx:#eef2f8;--mu:#9aa8c2;--ac:#5b8def;--gd:#e6bc68;--rd:#ff6b6b;--bl:#7aa5f5}}
 :root[data-theme="dark"]{--bg:#121e35;--pn:#1a2945;--ln:#2a3a5c;--tx:#eef2f8;--mu:#9aa8c2;--ac:#5b8def;--gd:#e6bc68;--rd:#ff6b6b;--bl:#7aa5f5}
 body{font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;letter-spacing:-.012em;background:radial-gradient(90% 520px at 50% -80px,rgba(80,125,210,.30),rgba(80,125,210,.07) 55%,transparent 75%) no-repeat,var(--page);background-color:var(--page)}
@@ -103,7 +103,7 @@ main>section>.mu,main>section>.top .mu,main>section .ln b{color:#9aa8c2}
 :is(#rp,#ti) .rpop{width:100%;max-width:760px;display:flex;gap:6px;justify-content:flex-end;margin-top:8px}
 :is(#rp,#ti) .rpop button{background:none;border:1px solid #4a4058;color:#d8cfe6;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}:is(#rp,#ti) .rpop button.on{border-color:#e9c46a;color:#e9c46a}
 /*ti1*/ /* 🃏 테이블 입력 (11/13) */
-.timode{display:flex;gap:6px;margin:0 0 8px}.timode .btn{flex:1;padding:10px 0;font-size:14px}.timode .btn.on{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700}
+.timode{display:flex;gap:6px;margin:0 0 8px}.timode .btn{flex:1;padding:10px 0;font-size:14px}.timode .btn.on{background:var(--ac);border-color:var(--ac);color:var(--du-gink);font-weight:700}
 #rec:not(.tbm) #tiset{display:none}#rec.tbm #form,#rec.tbm #pa,#rec.tbm .sv{display:none}
 #tiset .tir{display:grid;grid-template-columns:52px 1fr 1fr 1.2fr;gap:6px;align-items:center;margin-top:6px}
 #tiset .tir.hd{margin-top:0;font-size:12px;color:var(--mu)}#tiset .tir b{font-size:15px}
@@ -257,7 +257,7 @@ function abarCss(){if(ABAR.css)return;ABAR.css=true;const st=document.createElem
   +'.abrail .pic{position:relative;border-radius:12px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.18);line-height:0}'
   +'.abrail img{display:block;width:100%;height:auto;max-height:calc(100vh - 150px);object-fit:contain}'
   +'.abrail .x{right:0;top:0;width:30px;height:30px;color:#fff;background:rgba(0,0,0,.35);border-radius:0 12px 0 10px;font-size:13px}'
-  +'.abrail .cap{font-size:12px;font-weight:800;line-height:1.3;color:#6b6f76;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}'
+  +'.abrail .cap{font-size:12px;font-weight:800;line-height:1.3;color:var(--du-t3);text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}'
   +'html.abar-on body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))!important}'
   +'html.abar-on .toast,html.abar-on #ts{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}'
   +'html.abar-on #kt{bottom:calc(72px + env(safe-area-inset-bottom,0px))!important}';
@@ -773,7 +773,7 @@ async function qrMember(){$('#auth').hidden=true;
 // 👤 빠른복기는 뚝섬 회원만 (홈 오른쪽 위 로그인을 같이 씀 · 서버 quickrec.py가 mtok 확인)
 function memGate(){if(document.getElementById("memGate"))return;const w=document.createElement("div");w.id="memGate";
  w.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(20,24,30,.72);display:flex;align-items:center;justify-content:center;padding:18px";
- w.innerHTML='<div style="background:#fff;color:#222;border-radius:16px;padding:22px 18px;max-width:340px;width:100%;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.35)"><div><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#2457c5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:0 auto" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg></div><div style="font-weight:900;font-size:17px;margin:6px 0">로그인 후 이용해 주세요</div><div style="font-size:13.5px;color:#555;line-height:1.6;margin-bottom:14px">핸드 기록은 뚝섬 회원 아이디로 바로 쓸 수 있어요.<br>뚝섬 홈 오른쪽 위에서 로그인(회원가입)한 뒤 다시 열어주세요.</div><a href="../hub/" target="_top" style="display:block;background:#1f5fae;color:#fff;text-decoration:none;border-radius:11px;padding:12px;font-weight:800">뚝섬 홈으로 가기</a><button type="button" onclick="location.reload()" style="margin-top:8px;width:100%;border:0;background:none;padding:10px;color:#666;font-size:14px">로그인했어요 · 다시 열기</button></div>';
+ w.innerHTML='<div style="background:var(--du-s1);color:var(--du-t1);border-radius:16px;padding:22px 18px;max-width:340px;width:100%;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.35)"><div><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#6ea8fe" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:0 auto" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg></div><div style="font-weight:900;font-size:17px;margin:6px 0">로그인 후 이용해 주세요</div><div style="font-size:13.5px;color:var(--du-t2);line-height:1.6;margin-bottom:14px">핸드 기록은 뚝섬 회원 아이디로 바로 쓸 수 있어요.<br>뚝섬 홈 오른쪽 위에서 로그인(회원가입)한 뒤 다시 열어주세요.</div><a href="../hub/" target="_top" style="display:block;background:#1f5fae;color:#fff;text-decoration:none;border-radius:11px;padding:12px;font-weight:800">뚝섬 홈으로 가기</a><button type="button" onclick="location.reload()" style="margin-top:8px;width:100%;border:0;background:none;padding:10px;color:var(--du-t3);font-size:14px">로그인했어요 · 다시 열기</button></div>';
  document.body.appendChild(w);}
 /*guesthand2*/function qrGuest(){GUEST=1;U={login:'비회원',token:''};D={tours:[]};T=null;
   $('#auth').hidden=true;$('#who').textContent='비회원 (저장 안 됨)';
