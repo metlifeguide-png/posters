@@ -26,19 +26,19 @@ h1{font-size:19px;margin:2px 0 2px;font-weight:900}
 /* ── 자리 카드 줄 (GTO Wizard 처럼 · seatfit: 가로 스크롤 없이 한 화면에, 넘치면 다음 줄) ── */
 .seats{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:5px;padding:2px 0 8px}
 @media(max-width:520px){.seats{grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:4px}.seat .a{white-space:normal;line-height:1.25}}
-.seat{min-width:0;border:1px solid var(--line);background:#fff;border-radius:9px;padding:5px 5px 4px;cursor:pointer}
+.seat{min-width:0;border:1px solid var(--line);background:var(--du-s2);border-radius:9px;padding:5px 5px 4px;cursor:pointer}
 .seat .sh{display:flex;justify-content:space-between;font-size:12.5px;font-weight:900;margin-bottom:2px;gap:3px}
 .seat .sh small{font-weight:700;color:var(--sub);font-size:11px}
 .seat .a{display:block;width:100%;text-align:left;border:0;background:none;font:inherit;font-size:11.5px;font-weight:700;color:var(--sub);padding:2px 4px;border-radius:5px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .seat .a.post{color:#fff;background:var(--blue)}.seat .a.post:hover{background:#2459b8;color:#fff}
-.seat.street{background:#f7f9fc}.seat.street .bd{display:flex;gap:2px;flex-wrap:wrap;margin:3px 0}.seat.street .pt{font-size:11px;color:var(--sub);font-weight:700}
-.seat.street.cur{border:2px solid var(--blue)}
+.seat.street{background:var(--du-s1)}.seat.street .bd{display:flex;gap:2px;flex-wrap:wrap;margin:3px 0}.seat.street .pt{font-size:11px;color:var(--sub);font-weight:700}
+.seat.street.cur{border:2px solid #6ea8fe}
 .avgc{font-size:11.5px;font-weight:800;color:var(--sub);padding:4px 2px}
 /* 카드 */
 .pc{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:34px;padding:0 4px;border-radius:6px;font-weight:900;font-size:16px;color:#fff;letter-spacing:-.5px}
-.pc.s{background:#2b3240}.pc.h{background:#d33b3b}.pc.d{background:#2f6fde}.pc.c{background:#2e9a52}
+.pc.s{background:#2b3240;box-shadow:inset 0 0 0 1px var(--du-line2)}.pc.h{background:#d33b3b}.pc.d{background:#2f6fde}.pc.c{background:#2e9a52}
 .pc.sm{min-width:19px;height:23px;font-size:12.5px;border-radius:4px;padding:0 2px}
-.pc.ghost{background:#e8ebf0;color:#9aa3b2}
+.pc.ghost{background:var(--du-s3);color:var(--du-t3)}
 /* 설정 줄 · 창 */
 .setbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .setbar .sum{font-size:15px;font-weight:900}.setbar .sum small{display:block;font-size:12px;color:var(--sub);font-weight:700;margin-top:2px}
@@ -46,36 +46,36 @@ h1{font-size:19px;margin:2px 0 2px;font-weight:900}
 .badge{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:var(--blue);border-radius:999px;padding:2px 7px;margin-left:4px;vertical-align:1px}
 .modal{position:fixed;inset:0;background:rgba(20,25,35,.45);display:flex;align-items:flex-start;justify-content:center;z-index:50;padding:40px 10px;overflow-y:auto}
 .modal[hidden]{display:none}
-.mbox{background:#fff;border-radius:14px;max-width:760px;width:100%;padding:12px 14px 14px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
-.mh{display:flex;align-items:center;font-weight:900;font-size:16px;margin-bottom:10px}.mh button{margin-left:auto;border:0;background:#eef1f5;border-radius:8px;width:32px;height:32px;font-size:16px;cursor:pointer}
+.mbox{background:var(--du-s1);border-radius:14px;max-width:760px;width:100%;padding:12px 14px 14px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.mh{display:flex;align-items:center;font-weight:900;font-size:16px;margin-bottom:10px}.mh button{margin-left:auto;border:0;background:var(--du-s3);color:var(--du-t1);border-radius:8px;width:32px;height:32px;font-size:16px;cursor:pointer}
 .mgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
 @media(max-width:620px){.mgrid{grid-template-columns:1fr}}
 .mgrid .selrow{flex-direction:column;align-items:flex-start;gap:5px;margin-bottom:10px}
 .stk{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:5px}
-.stk button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 6px;font-size:14px;font-weight:800;cursor:pointer;color:var(--ink);text-align:center}
+.stk button{border:1px solid var(--line);background:var(--du-s2);border-radius:9px;padding:9px 6px;font-size:14px;font-weight:800;cursor:pointer;color:var(--ink);text-align:center}
 .stk button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-.stk button small{display:block;font-size:10.5px;color:var(--blue);font-weight:800;margin-top:2px}.stk button.on small{color:#bcd3ff}
+.stk button small{display:block;font-size:10.5px;color:#6ea8fe;font-weight:800;margin-top:2px}.stk button.on small{color:var(--du-gink)}
 .bgrid{display:flex;flex-wrap:wrap;gap:5px;max-height:50vh;overflow-y:auto;padding:2px}
-.bgrid button,.cpick button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 4px;cursor:pointer;display:flex;gap:2px}
+.bgrid button,.cpick button{border:1px solid var(--line);background:var(--du-s2);border-radius:8px;padding:3px 4px;cursor:pointer;display:flex;gap:2px}
 .bgrid button.on,.cpick button.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
 .cpick{display:flex;flex-wrap:wrap;gap:6px}.cpick .avg{padding:9px 12px;font-weight:800;font-size:13px;color:var(--ink)}
 .bin{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .bin input{border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:14px;width:130px;font-weight:700}
 .bin button{border:0;background:var(--ink);color:#fff;border-radius:8px;padding:8px 12px;font-weight:800;font-size:13px;cursor:pointer}
-.note{font-size:12.5px;color:var(--sub);background:#f7f9fc;border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin:2px 0 10px;line-height:1.55}.note b{color:var(--ink)}
+.note{font-size:12.5px;color:var(--sub);background:var(--du-s2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin:2px 0 10px;line-height:1.55}.note b{color:var(--ink)}
 .hand .row em{font-style:normal;font-size:12px;color:var(--sub);font-weight:700;margin-left:auto}
 .hand .row em+b{margin-left:10px}
 .cx{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}.cx .t{font-size:12px;color:var(--sub);font-weight:800;margin-bottom:2px}
 .cx .r{display:flex;align-items:center;gap:4px;margin-top:4px}.cx .r .hb{flex:1;margin:0 0 0 4px;height:9px}
 .tcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:4px;margin-top:6px}
 .tcards div{border:1px solid var(--line);border-radius:7px;padding:3px;text-align:center;font-size:11.5px;font-weight:800;color:var(--sub)}
-.seat .a:hover{background:#eef2f8;color:var(--ink)}
-.seat .a.pick{background:#e5e9f0;color:var(--ink);font-weight:900}
+.seat .a:hover{background:var(--du-s3);color:var(--ink)}
+.seat .a.pick{background:var(--du-s3);color:var(--ink);font-weight:900}
 .seat .a.dead{opacity:.45;cursor:default}
 .seat .a.term{cursor:default}.seat .a.term:hover{background:none;color:var(--sub)}
-.seat.past{background:#fbfcfd}
-.seat.cur{border:2px solid var(--blue);box-shadow:0 0 0 2px #dbe7ff}
-.seat.cur .sh{color:var(--blue)}
+.seat.past{background:var(--du-s2)}
+.seat.cur{border:2px solid #6ea8fe;box-shadow:0 0 0 2px rgba(110,168,254,.3)}
+.seat.cur .sh{color:#6ea8fe}
 .seat.next{opacity:.6}
 .seat.next:hover{opacity:1}
 .seat.end{display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:12.5px;font-weight:800;cursor:default}
@@ -86,7 +86,7 @@ h1{font-size:19px;margin:2px 0 2px;font-weight:900}
 .tool .ttl{font-weight:900;font-size:15px}
 .tool .m{font-size:12.5px;color:var(--sub)}
 .view{display:flex;gap:4px;margin-left:auto}
-.view button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 8px;font-size:12px;font-weight:800;cursor:pointer;color:var(--ink)}
+.view button{border:1px solid var(--line);background:var(--du-s2);border-radius:8px;padding:3px 8px;font-size:12px;font-weight:800;cursor:pointer;color:var(--ink)}
 .view button.on{background:var(--ink);color:#fff}
 .grid{display:grid;grid-template-columns:repeat(13,1fr);gap:2px;user-select:none}
 .cell{position:relative;aspect-ratio:1/1;border-radius:3px;overflow:hidden;background:var(--cN);cursor:pointer}
@@ -100,7 +100,7 @@ h1{font-size:19px;margin:2px 0 2px;font-weight:900}
 .box .n{font-size:16px;font-weight:900}
 .box .p{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
 .box .k{position:absolute;right:10px;bottom:9px;font-size:11.5px;font-weight:700;opacity:.9;text-align:right;line-height:1.25}
-.box.F{color:#2b3240}
+.box.F{color:#2b3240!important}
 .box.on{outline:3px solid var(--ink);outline-offset:-3px}
 .box .go{position:absolute;right:10px;top:8px;font-size:12px;font-weight:800;opacity:.9}
 .box.no .go{font-weight:700;font-size:11px}
@@ -269,7 +269,7 @@ function draw(){
   // 오른쪽 행동 상자
   const rangeC=s[5]/100*1326;
   const boxes=AS.map(c=>{const i=A.indexOf(c),t=target(ST.h,cur.p,c);
-    return `<div class="box ${c} ${VIEW===c?'on':''} ${t?'':'no'}" style="background:${col(c)}" data-view="${c}"><span class="n">${esc(actLabel(c,steps,cur.p))}</span><span class="p">${s[3][i]}%</span><span class="k">${r1(rangeC*s[3][i]/100)}<br>콤보</span>${t?`<span class="go" data-gh="${esc(t.h)}" data-gp="${esc(t.p||'')}">이 행동으로 ›</span>`:c==='C'&&postSpotFor(ST.h,cur.p)?`<span class="go" data-post="${postSpotFor(ST.h,cur.p)}" data-ph="${esc(ST.h)}" data-pp="${esc(cur.p)}">플랍 솔버 ›</span>`:c==='C'||c==='X'?'<span class="go">→ 플랍</span>':c==='F'?'<span class="go">핸드 끝</span>':'<span class="go">안 풀린 갈래</span>'}</div>`;}).join('');
+    return `<div class="box ${c} ${VIEW===c?'on':''} ${t?'':'no'}" style="background:${col(c)}!important" data-view="${c}"><span class="n">${esc(actLabel(c,steps,cur.p))}</span><span class="p">${s[3][i]}%</span><span class="k">${r1(rangeC*s[3][i]/100)}<br>콤보</span>${t?`<span class="go" data-gh="${esc(t.h)}" data-gp="${esc(t.p||'')}">이 행동으로 ›</span>`:c==='C'&&postSpotFor(ST.h,cur.p)?`<span class="go" data-post="${postSpotFor(ST.h,cur.p)}" data-ph="${esc(ST.h)}" data-pp="${esc(cur.p)}">플랍 솔버 ›</span>`:c==='C'||c==='X'?'<span class="go">→ 플랍</span>':c==='F'?'<span class="go">핸드 끝</span>':'<span class="go">안 풀린 갈래</span>'}</div>`;}).join('');
   const bar=`<div class="bar">${AS.map(c=>`<span style="width:${s[3][A.indexOf(c)]}%;background:${col(c)}"></span>`).join('')}</div>`;
   // abar: 미니 터치바 (차트 위 · 작게 · 누르면 바로 그 행동으로)
   const abar=`<div class="abar">${AS.map(c=>{const i=A.indexOf(c),t=target(ST.h,cur.p,c),ps=c==='C'&&!t?postSpotFor(ST.h,cur.p):null;
@@ -397,7 +397,7 @@ function drawPost(){const D=PF.D;if(!D){main('<div class="e">플랍 불러오는
     let grid='';for(let a=0;a<13;a++)for(let b=0;b<13;b++){const h=a*13+b,n=NAMES[h],v=nd.cls[n];
       if(!v){grid+=`<div class="cell na" data-h="${h}"><span>${n}</span></div>`;continue;}
       grid+=`<div class="cell ${HSEL===h?'sel':''}" data-h="${h}"><div class="fill">${ord.map(i=>v[i]>0?`<i style="flex:${v[i]};background:${cols[i]};opacity:${VIEW==='mix'||VIEW===acts[i]?1:.2}"></i>`:'').join('')}</div><span>${n}</span></div>`;}
-    const boxes=ord.map(i=>`<div class="box ${acts[i]==='FOLD'?'F':''} ${VIEW===acts[i]?'on':''}" style="background:${cols[i]}" data-pview="${esc(acts[i])}"><span class="n">${esc(labs[i])}</span><span class="p">${r1(nd.all[i])}%</span><span class="go" data-pa="${esc(acts[i])}">이 행동으로 ›</span></div>`).join('');
+    const boxes=ord.map(i=>`<div class="box ${acts[i]==='FOLD'?'F':''} ${VIEW===acts[i]?'on':''}" style="background:${cols[i]}!important" data-pview="${esc(acts[i])}"><span class="n">${esc(labs[i])}</span><span class="p">${r1(nd.all[i])}%</span><span class="go" data-pa="${esc(acts[i])}">이 행동으로 ›</span></div>`).join('');
     const bar=`<div class="bar">${ord.map(i=>`<span style="width:${nd.all[i]}%;background:${cols[i]}"></span>`).join('')}</div>`;
     const abar=`<div class="abar">${ord.map(i=>`<button type="button" class="${acts[i]==='FOLD'?'F':''}" style="background:${cols[i]}" data-pa="${esc(acts[i])}"><span>${esc(labs[i])}</span><small>${r1(nd.all[i])}%</small></button>`).join('')}</div>`;
     body=`<div class="body"><div>
