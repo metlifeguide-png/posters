@@ -604,32 +604,105 @@ G.push({k:'othello',cat:'대전·도구',e:'⚪',n:'오델로',d:'AI 대전 · �
 // 틱택토
 function tttWin(b){const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];for(const[a,c,d]of L)if(b[a]&&b[a]===b[c]&&b[a]===b[d])return b[a];return b.includes(0)?0:3;}
 function tttMM(b,t){const w=tttWin(b);if(w===2)return 10;if(w===1)return -10;if(w===3)return 0;let best_=t===2?-99:99;for(let i=0;i<9;i++)if(!b[i]){b[i]=t;const v=tttMM(b,3-t);b[i]=0;best_=t===2?Math.max(best_,v):Math.min(best_,v);}return best_;}
+// === templates/games_battle.html 607~763줄(사다리 + 룰렛) 통째로 교체 ===
+// 칩 목록 입력 · 카톡 명단 일괄 붙여넣기 · 전체 비우기 · 사다리 '당첨 1명 + 나머지 꽝' · 🔒 공평 봉인(서버 추첨) 공유
+// 공용: 명단 나누기(쉼표·줄바꿈·탭·세미콜론, 앞 번호 "1." "-" "•" 떼기)
+const fdSplit=s=>String(s||'').split(/[,\n\r\t;，、]+/).map(t=>t.replace(/^\s*(\d+\s*[.)]|[-•·*▶])\s*/,'').replace(/\s+/g,' ').trim().slice(0,20)).filter(Boolean);
+const fdCK=()=>{let k='';try{k=localStorage.getItem('fair_ck')||'';}catch(e){}
+ if(!/^[A-Za-z0-9]{16,64}$/.test(k)){const a=new Uint8Array(16);crypto.getRandomValues(a);k=Array.from(a,b=>b.toString(16).padStart(2,'0')).join('');try{localStorage.setItem('fair_ck',k);}catch(e){}}
+ return k;};
+const fdCss=`<style>
+ .fd-card{background:#172136;color:#f5f8fc;border-radius:14px;padding:14px;margin-top:12px}
+ .fd-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 6px;font-size:14px;font-weight:800;color:#c3cee0}
+ .fd-h:first-child{margin-top:0}.fd-h b{color:#f5f8fc}
+ .fd-in{display:flex;gap:6px}
+ .fd-q{flex:1;min-width:0;min-height:44px;background:#202d47;border:1px solid #2c3b5c;color:#f5f8fc;border-radius:10px;padding:10px 12px;font-size:16px;box-sizing:border-box}
+ .fd-q::placeholder{color:#7f8fa6}.fd-q:disabled{opacity:.5}
+ .fd-add{min-width:76px;min-height:44px;border:0;border-radius:10px;background:#e8bc52;color:#12151b;font-weight:900;font-size:15px}
+ .fd-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+ .fd-chip{display:inline-flex;align-items:center;background:#202d47;border-radius:22px;padding-left:12px;font-size:14px;font-weight:700;color:#f5f8fc;max-width:100%}
+ .fd-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .fd-x{min-width:40px;min-height:40px;border:0;background:none;color:#c3cee0;font-size:20px;line-height:1;cursor:pointer}
+ .fd-empty{font-size:13px;color:#7f8fa6;margin-top:8px}
+ .fd-mini{min-height:36px;padding:0 12px;border:1px solid #2c3b5c;border-radius:18px;background:#202d47;color:#c3cee0;font-size:13px;font-weight:700}
+ .fd-tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+ .fd-tool{flex:1 1 auto;min-height:44px;padding:0 12px;border:1px solid #e8bc52;border-radius:10px;background:transparent;color:#e8bc52;font-size:14px;font-weight:800}
+ .fd-btn{display:block;width:100%;min-height:50px;margin-top:10px;border:0;border-radius:12px;font-size:16px;font-weight:900;cursor:pointer}
+ .fd-gold{background:#e8bc52;color:#12151b;min-height:54px;font-size:17px}
+ .fd-sub{background:#202d47;color:#f5f8fc}
+ .fd-dim{opacity:.5}
+ .fd-note{font-size:12.5px;color:#c3cee0;line-height:1.5;margin-top:6px;text-align:center}
+ .fd-seal{background:#202d47;border:1px solid #e8bc52;border-radius:12px;padding:12px;margin-top:12px;font-size:14px;line-height:1.5;color:#f5f8fc}
+ .fd-seal .fd-mini{margin-top:8px;border-color:#e8bc52;color:#e8bc52}
+</style>`;
+const fdChips=(arr,t,lock)=>arr.length?`<div class="fd-chips">${arr.map((s,i)=>`<span class="fd-chip"><span>${esc(s)}</span>${lock?'<i style="width:12px"></i>':`<button class="fd-x" aria-label="${esc(s)} 빼기" onclick="CUR.del('${t}',${i})">×</button>`}</span>`).join('')}</div>`:`<div class="fd-empty">아직 없어요</div>`;
+const fdInput=(t,id,val,ph,lock)=>`<div class="fd-in"><input id="${id}" class="fd-q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="${ph}" value="${esc(val)}" ${lock?'disabled':''} oninput="CUR.inp('${t}',this.value)" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();CUR.add('${t}')}" onpaste="CUR.paste('${t}',event)"><button class="fd-add" onclick="CUR.add('${t}')" ${lock?'disabled':''}>+ 추가</button></div>`;
+const fdTitle=(g,id,ph)=>`<div class="fd-h">제목 <span style="font-weight:400">(선택)</span></div><input id="${id}" class="fd-q" style="width:100%" maxlength="30" autocomplete="off" placeholder="${ph}" value="${esc(g.title||'')}" oninput="CUR.title=this.value;CUR.sealed=null;CUR.save()">`;
+const fdSeal=g=>g.sealed?`<div class="fd-seal">🔒 봉인했어요. 결과는 아무도 몰라요. 카톡방에서 다른 멤버가 열어야 공개돼요.${g.sealed.att>1?`<br><span style="color:#ff9458">10분 안에 ${g.sealed.att}번째 만든 추첨이라 결과 화면에 ⚠️로 표시돼요.</span>`:''}<br><button class="fd-mini" onclick="CUR.reshare()">카톡 공유 다시 열기</button></div>`:'';
+// 공유 창 열기: 홈 안(iframe)이면 홈에 알리고, 따로 열린 화면이면 홈 ?fair_share=코드 로 이동 (fk=이 기기 키 · 홈이 저장 후 주소에서 지움)
+function fdShare(s){if(window.top!==window.self){parent.postMessage({t:'ttuk-fair',code:s.code,ck:s.ck},'*');toast('카톡 공유 창을 열었어요',2200);}
+ else location.href=s.share+(s.share.includes('?')?'&':'?')+'fk='+encodeURIComponent(s.ck);}
+// 서버에 봉인만 만들고 결과는 받지 않음 (create 응답엔 결과 필드가 없어요)
+async function fdFair(g,kind,names,results){
+ if(g.fbusy)return;
+ if(g.sealed){fdShare(g.sealed);return;}   // 같은 명단으로 다시 만들지 않음 (시도 횟수 늘지 않게)
+ g.fbusy=true;rr();const ck=fdCK();
+ try{
+  const r=await fetch(API+'/api/fair/create',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({token:MEM.tok||'',creator_key:ck,creator_name:NICK||'',kind,title:(g.title||'').trim(),names,results,other_only:true})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||!d.ok){toast(typeof d.detail==='string'?d.detail:'봉인을 만들지 못했어요',2500);return;}
+  g.sealed={code:d.code,share:d.share_url,att:d.attempts_10m|0,ck};
+  fdShare(g.sealed);
+ }catch(e){toast('인터넷 연결을 확인해 주세요');}
+ finally{g.fbusy=false;if(CUR===g)rr();}
+}
+// 칩 입력 공통 동작 (this.MAX · this.N · this.R · inN/inR)
+const fdIn={
+ inp(t,v){this[t==='n'?'inN':'inR']=v;},
+ push(t,list){
+  if(this.locked&&this.locked())return;
+  const arr=t==='n'?this.N:this.R;let skip=0,full=false;
+  for(const s of list){if(arr.length>=this.MAX){full=true;break;}if(t==='n'&&arr.includes(s)){skip++;continue;}arr.push(s);}
+  if(full)toast(`최대 ${this.MAX}칸까지예요`);else if(skip)toast(`같은 이름 ${skip}개는 뺐어요`);
+  this[t==='n'?'inN':'inR']='';this.sealed=null;this.save();rr();
+  setTimeout(()=>{const el=$(this.IN[t]);el&&el.focus();});
+ },
+ add(t){const v=fdSplit(this[t==='n'?'inN':'inR']);if(v.length)this.push(t,v);},
+ paste(t,e){const tx=((e.clipboardData||window.clipboardData)||{getData:()=>''}).getData('text')||'';
+  if(!/[,\n\r\t;，、]/.test(tx))return;   // 한 명만 붙여넣으면 평소처럼 입력칸에
+  e.preventDefault();this.push(t,fdSplit((this[t==='n'?'inN':'inR']||'')+'\n'+tx));},
+ del(t,i){if(this.locked&&this.locked())return;(t==='n'?this.N:this.R).splice(i,1);this.sealed=null;this.save();rr();},
+ clear(t){if(this.locked&&this.locked())return;if(t==='n')this.N=[];else this.R=[];this.sealed=null;this.save();rr();toast('비웠어요');},
+};
+
 // 사다리 타기
-G.push({k:'ladder',cat:'대전·도구',e:'🪜',n:'사다리 타기',d:'순서·벌칙·밥값 정하기',
- COL:['#e4572e','#2e86de','#20bf6b','#f7b731','#8854d0','#eb3b5a','#0fb9b1','#fa8231','#4b6584','#a55eea'],
+G.push(Object.assign({k:'ladder',cat:'대전·도구',e:'🪜',n:'사다리 타기',d:'순서·벌칙·밥값 정하기 · 공평 봉인',
+ COL:['#e4572e','#2e86de','#20bf6b','#f7b731','#8854d0','#eb3b5a','#0fb9b1','#fa8231','#7f8fa6','#a55eea'],
+ MAX:10,IN:{n:'ldInN',r:'ldInR'},
  start(){
-  const sp=s=>s.split(',').map(t=>t.trim()).filter(Boolean);
   const old=v=>/^(철수, 영희, 민수, 지수|꽝, 꽝, 커피, 꽝)$/.test(v)?'':v;   // 예전 예시값이 저장돼 있으면 비우기
-  this.N=sp(old(lsGet('ld_names','')));
-  this.R=sp(old(lsGet('ld_res','')));
-  this.inN='';this.inR='';this.game=null;this.busy=false;this.last=-1;rr();
+  this.N=fdSplit(old(lsGet('ld_names',''))).slice(0,10);
+  this.R=fdSplit(old(lsGet('ld_res',''))).slice(0,10);
+  this.title=lsGet('ld_title','');
+  this.inN='';this.inR='';this.game=null;this.busy=false;this.last=-1;this.sealed=null;this.fbusy=false;rr();
  },
- save(){lsSet('ld_names',this.N.join(', '));lsSet('ld_res',this.R.join(', '));},
- // 이름/결과 한 칸씩 추가 (쉼표로 여러 개 한번에도 가능)
- add(t){
-  const k=t==='n'?'inN':'inR',arr=t==='n'?this.N:this.R;
-  const v=this[k].split(',').map(s=>s.trim()).filter(Boolean);if(!v.length)return;
-  for(const s of v){if(arr.length>=10){toast('최대 10칸까지');break;}arr.push(s);}
-  this[k]='';this.save();rr();
-  setTimeout(()=>{const el=document.getElementById(t==='n'?'ldInN':'ldInR');el&&el.focus();});
+ save(){lsSet('ld_names',this.N.join(', '));lsSet('ld_res',this.R.join(', '));lsSet('ld_title',this.title||'');},
+ locked(){return !!this.game;},
+ fill(){while(this.R.length<this.N.length)this.R.push('꽝');this.sealed=null;this.save();rr();},
+ // 당첨 1칸 + 나머지 꽝 (이미 적은 결과 중 '꽝'이 아닌 첫 항목을 당첨 이름으로 씀)
+ one(){
+  const n=this.N.length;if(n<2){toast('참가자를 먼저 2명 이상 넣어 주세요');return;}
+  const p=this.R.find(s=>s!=='꽝')||'당첨';this.R=[p,...Array(n-1).fill('꽝')];this.sealed=null;this.save();rr();
+  toast(`'${p}' 1칸 + 꽝 ${n-1}칸`);
  },
- del(t,i){(t==='n'?this.N:this.R).splice(i,1);this.save();rr();},
- fill(){while(this.R.length<this.N.length)this.R.push('꽝');this.save();rr();},
- // 사다리 확정 (가로줄 생성)
+ ok(){const n=this.N.length;if(n<2||n!==this.R.length){toast('이름과 결과 개수를 같게 (2명 이상)');return false;}return true;},
+ fair(){if(this.ok())return fdFair(this,'ladder',this.N.slice(),this.R.slice());},
+ reshare(){if(this.sealed)fdShare(this.sealed);},
+ // 혼자 돌리기 (이 기기에서만, 예전 방식 그대로)
  go(){
-  const n=this.N.length;
-  if(n<2||n!==this.R.length){toast('이름과 결과 개수를 같게 (2명 이상)');return;}
-  const rows=10+n*2,rungs=[];
+  if(!this.ok())return;
+  const n=this.N.length,rows=10+n*2,rungs=[];
   for(let r=0;r<rows;r++){const row=[];for(let c=0;c<n-1;c++)row.push(Math.random()<.45&&!(c>0&&row[c-1]));rungs.push(row);}
   const map=this.N.map((_,i)=>{let c=i;for(let r=0;r<rows;r++){if(c<n-1&&rungs[r][c])c++;else if(c>0&&rungs[r][c-1])c--;}return c;});
   this.game={rows,rungs,map,done:[],hide:true};this.busy=false;this.last=-1;rr();
@@ -688,34 +761,31 @@ G.push({k:'ladder',cat:'대전·도구',e:'🪜',n:'사다리 타기',d:'순서�
   let svg=`<svg id="ldSvg" viewBox="0 0 ${W} ${H}" style="width:100%;display:block">`;
   for(let i=0;i<cols;i++){
    const on=g||i<N.length||i<R.length;
-   svg+=`<line x1="${x(i)}" y1="10" x2="${x(i)}" y2="${H-10}" stroke="${on?'#9a5a2a':'#d9c3ae'}" stroke-width="3" ${on?'':'stroke-dasharray="6 6"'}/>`;
+   svg+=`<line x1="${x(i)}" y1="10" x2="${x(i)}" y2="${H-10}" stroke="${on?'#55688c':'#2c3b5c'}" stroke-width="3" ${on?'':'stroke-dasharray="6 6"'}/>`;
   }
-  if(g&&!g.hide)g.rungs.forEach((row,r)=>row.forEach((v,c)=>{if(v){const y=20+r*18;svg+=`<line x1="${x(c)}" y1="${y}" x2="${x(c+1)}" y2="${y}" stroke="#9a5a2a" stroke-width="3"/>`;}}));
-  if(!g||g.hide)svg+=`<text x="${W/2}" y="${H/2}" text-anchor="middle" dominant-baseline="middle" font-size="64" font-weight="900" fill="#9a5a2a" opacity=".12">?</text>`;
+  if(g&&!g.hide)g.rungs.forEach((row,r)=>row.forEach((v,c)=>{if(v){const y=20+r*18;svg+=`<line x1="${x(c)}" y1="${y}" x2="${x(c+1)}" y2="${y}" stroke="#55688c" stroke-width="3"/>`;}}));
+  if(!g||g.hide)svg+=`<text x="${W/2}" y="${H/2}" text-anchor="middle" dominant-baseline="middle" font-size="64" font-weight="900" fill="#c3cee0" opacity=".12">?</text>`;
   if(g)g.done.forEach(i=>svg+=`<polyline points="${this.path(i).map(p=>p.join(',')).join(' ')}" fill="none" stroke="${C(i)}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`);
   svg+='</svg>';
 
-  // 위: 이름 칸
+  // 위: 이름 칸 / 아래: 결과 칸 (지우기는 아래 칩에서)
   const top=Array.from({length:cols},(_,i)=>{
    if(i>=N.length)return `<div class="ld-c"><div class="ld-s ld-e">이름</div></div>`;
    const done=g&&g.done.includes(i);
-   return `<div class="ld-c"><div class="ld-s" style="border-color:${C(i)};${done?`background:${C(i)};color:#fff`:''}" ${g?`onclick="CUR.pick(${i})"`:''}>${esc(N[i])}${g?'':`<i class="ld-x" onclick="CUR.del('n',${i})">✕</i>`}</div></div>`;
+   return `<div class="ld-c"><div class="ld-s" style="border-color:${C(i)};${done?`background:${C(i)};color:#fff`:''}" ${g?`onclick="CUR.pick(${i})"`:''}>${esc(N[i])}</div></div>`;
   }).join('');
-
-  // 아래: 결과 칸
   const bot=Array.from({length:cols},(_,i)=>{
    if(i>=R.length)return `<div class="ld-c"><div class="ld-s ld-e">결과</div></div>`;
    const o=owner[i],hit=o!=null;
-   return `<div class="ld-c"><div class="ld-s ${hit&&o===this.last?'ld-pop':''}" style="${hit?`border-color:${C(o)};background:${C(o)};color:#fff`:''}">${esc(R[i])}${g?'':`<i class="ld-x" onclick="CUR.del('r',${i})">✕</i>`}</div>${hit?`<div class="ld-who" style="color:${C(o)}">${esc(N[o])}</div>`:''}</div>`;
+   return `<div class="ld-c"><div class="ld-s ${hit&&o===this.last?'ld-pop':''}" style="${hit?`border-color:${C(o)};background:${C(o)};color:#fff`:''}">${esc(R[i])}</div>${hit?`<div class="ld-who" style="color:${C(o)}">${esc(N[o])}</div>`:''}</div>`;
   }).join('');
 
-  const css=`<style>
-   .ld-wrap{max-width:440px;margin:0 auto}
+  const css=`${fdCss}<style>
+   .ld-wrap{max-width:440px;margin:0 auto;background:#172136;border-radius:14px;padding:10px 6px}
    .ld-row{display:grid;grid-template-columns:repeat(${cols},1fr)}
    .ld-c{padding:0 2px;text-align:center;min-width:0}
-   .ld-s{position:relative;border:2px solid #9a5a2a;border-radius:8px;padding:7px 2px;font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;transition:.2s}
-   .ld-e{border-style:dashed;border-color:#d9c3ae;color:#bbb;font-weight:400;cursor:default}
-   .ld-x{position:absolute;top:0;right:2px;font-style:normal;font-size:10px;opacity:.5}
+   .ld-s{position:relative;border:2px solid #2c3b5c;background:#202d47;color:#f5f8fc;border-radius:8px;padding:7px 2px;font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;transition:.2s}
+   .ld-e{border-style:dashed;border-color:#2c3b5c;background:transparent;color:#7f8fa6;font-weight:400;cursor:default}
    .ld-run{animation:ldShake .4s infinite}
    .ld-pop{animation:ldPop .6s}
    .ld-who{font-size:11px;font-weight:800;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -725,42 +795,75 @@ G.push({k:'ladder',cat:'대전·도구',e:'🪜',n:'사다리 타기',d:'순서�
 
   const board=`<div class="ld-wrap"><div class="ld-row ld-top">${top}</div>${svg}<div class="ld-row">${bot}</div></div>`;
 
-  // 준비 단계: 아래 입력칸에 적을 때마다 한 칸씩 채워짐
+  // 준비 단계: 칩으로 쌓고, 봉인 공유 또는 혼자 돌리기
   if(!g){
    const ok=N.length>=2&&N.length===R.length;
-   const inp=(t,id,val,ph)=>`<div style="display:flex;gap:6px;margin:6px 0 10px"><input id="${id}" class="q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="flex:1" placeholder="${ph}" value="${esc(val)}" oninput="CUR.${t==='n'?'inN':'inR'}=this.value" onkeydown="if(event.key==='Enter'&&!event.isComposing)CUR.add('${t}')"><button class="btn" onclick="CUR.add('${t}')">추가</button></div>`;
    return `${css}${board}
-    <div class="card" style="margin-top:12px">
-     <div class="t">참가자 (${N.length})</div>${inp('n','ldInN',this.inN,'이름 입력 후 Enter')}
-     <div class="t">결과 (${R.length})</div>${inp('r','ldInR',this.inR,'결과 입력 후 Enter')}
+    <div class="fd-card">
+     ${fdTitle(this,'ldTitle','예: 오늘 밥값')}
+     <div class="fd-h"><span>참가자 <b>${N.length}</b>/10</span>${N.length?`<button class="fd-mini" onclick="CUR.clear('n')">전체 비우기</button>`:''}</div>
+     ${fdInput('n','ldInN',this.inN,'이름 입력 후 Enter · 카톡 명단 붙여넣기 OK')}${fdChips(N,'n')}
+     <div class="fd-h"><span>결과 <b>${R.length}</b>/10</span>${R.length?`<button class="fd-mini" onclick="CUR.clear('r')">전체 비우기</button>`:''}</div>
+     ${fdInput('r','ldInR',this.inR,'결과 입력 후 Enter (예: 커피, 꽝)')}${fdChips(R,'r')}
+     <div class="fd-tools"><button class="fd-tool" onclick="CUR.one()">🎯 당첨 1명 + 나머지 꽝 채우기</button>${N.length>R.length?`<button class="fd-tool" onclick="CUR.fill()">남은 칸 꽝으로</button>`:''}</div>
     </div>
-    ${N.length>R.length?`<button class="btn b2 full" onclick="CUR.fill()">남은 결과 칸 '꽝'으로 채우기</button>`:''}
-    <button class="btn full" onclick="CUR.go()" style="${ok?'':'opacity:.5'}">사다리 시작!</button>`;
+    ${fdSeal(this)}
+    <button class="fd-btn fd-gold ${ok?'':'fd-dim'}" onclick="CUR.fair()" ${this.fbusy?'disabled':''}>${this.fbusy?'봉인 만드는 중…':'🔒 공평 봉인 · 카톡 공유'}</button>
+    <div class="fd-note">만든 사람도 결과를 못 봐요. 카톡방의 다른 멤버가 처음 열 때 서버가 한 번만 추첨해요.</div>
+    <button class="fd-btn fd-sub ${ok?'':'fd-dim'}" onclick="CUR.go()">혼자 돌리기</button>`;
   }
 
-  // 게임 단계
+  // 게임 단계 (혼자 돌리기)
   const all=g.done.length===N.length;
   return `${css}<div style="text-align:center;font-size:13px;opacity:.7;margin-bottom:6px">${all?'모든 결과 공개!':'이름을 눌러 한 명씩 확인하세요'}</div>${board}
    ${all?`<div class="card" style="margin-top:10px">${N.map((s,i)=>`<div class="row"><b style="color:${C(i)}">${esc(s)}</b><span>→ ${esc(R[g.map[i]])}</span></div>`).join('')}</div>`:''}
    <div class="g2b" style="margin-top:10px"><button class="btn" onclick="CUR.all()" ${all?'disabled style="opacity:.5"':''}>결과 한번에 보기</button><button class="btn b2" onclick="CUR.toggle()">${g.hide?'사다리 보기':'사다리 가리기'}</button></div>
    <div class="g2b"><button class="btn" onclick="CUR.busy||CUR.go()">새 사다리</button><button class="btn b2" onclick="if(!CUR.busy){CUR.game=null;rr()}">이름·결과 수정</button></div>`;
- }});
+ }},fdIn));
+
 // 룰렛
-G.push({k:'roulette',cat:'대전·도구',e:'🎡',n:'룰렛 돌리기',d:'이름 넣고 한 명 뽑기',
- start(){this.names=lsGet('rl_names','구우, 해솔, 호야, KJ, 타이슨');this.rot=0;this.win=null;this.spin=false;rr();},
- go(){const N=this.names.split(',').map(s=>s.trim()).filter(Boolean);if(N.length<2){toast('2명 이상 넣어주세요');return;}lsSet('rl_names',this.names);this.N=N;this.win=null;rr();const k=R(N.length),seg=360/N.length;
-  this.rot+=360*6+(360-(k*seg+seg/2))-(this.rot%360);this.win=null;this.spin=true;
+G.push(Object.assign({k:'roulette',cat:'대전·도구',e:'🎡',n:'룰렛 돌리기',d:'이름 넣고 한 명 뽑기 · 공평 봉인',
+ MAX:20,IN:{n:'rlIn'},
+ WC:['#e05a5a','#e8a33d','#3a9d3f','#2f80ed','#8e5bd8','#d65db1','#17a2b8','#9a5a2a'],
+ start(){
+  const v=lsGet('rl_names','구우, 해솔, 호야, KJ, 타이슨');
+  this.N=fdSplit(Array.isArray(v)?v.join(','):v).slice(0,20);
+  this.title=lsGet('rl_title','');this.inN='';this.rot=0;this.win=null;this.spin=false;this.sealed=null;this.fbusy=false;rr();
+ },
+ save(){lsSet('rl_names',this.N.join(', '));lsSet('rl_title',this.title||'');},
+ locked(){return this.spin;},
+ fair(){if(this.N.length<2){toast('2명 이상 넣어주세요');return;}return fdFair(this,'roulette',this.N.slice(),[]);},
+ reshare(){if(this.sealed)fdShare(this.sealed);},
+ // 혼자 돌리기 (이 기기에서만)
+ go(){
+  if(this.spin)return;const N=this.N;if(N.length<2){toast('2명 이상 넣어주세요');return;}
+  const k=R(N.length),seg=360/N.length;
+  this.win=null;this.spin=true;rr();   // 지금 각도로 먼저 그리고
+  this.rot+=360*6+(360-(k*seg+seg/2))-(this.rot%360);
   // 화면을 다시 그리지 않고 지금 있는 바퀴만 돌려야 회전 애니메이션이 보여요
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{const wh=$('wheel');if(wh)wh.style.transform=`rotate(${this.rot}deg)`;}));const b=$('rlbtn');if(b){b.disabled=true;b.textContent='돌아가는 중…';}const w=$('rlwin');if(w)w.innerHTML='';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const wh=$('wheel');if(wh)wh.style.transform=`rotate(${this.rot}deg)`;}));
   let tk=0;const tick=setInterval(()=>{tk++;if(navigator.vibrate&&tk%3===0)try{navigator.vibrate(8);}catch(e){}},120);
-  setTimeout(()=>{clearInterval(tick);this.win=N[k];this.spin=false;rr();try{navigator.vibrate&&navigator.vibrate([60,40,120]);}catch(e){}},4300);},
- view(){const N=this.N||this.names.split(',').map(s=>s.trim()).filter(Boolean),n=Math.max(N.length,1),seg=360/n,cols=['#e05a5a','#e8a33d','#3a9d3f','#2f80ed','#8e5bd8','#d65db1','#17a2b8','#9a5a2a'];
-  const grad=N.map((_,i)=>`${cols[i%8]} ${i*seg}deg ${(i+1)*seg}deg`).join(',');
-  return `<div style="position:relative;width:260px;height:260px;margin:10px auto"><div style="position:absolute;left:50%;top:-8px;transform:translateX(-50%);font-size:26px;z-index:2">🔻</div>
-   <div id="wheel" style="width:min(260px,82vw);height:min(260px,82vw);border-radius:50%;background:conic-gradient(${grad});transition:transform 4.2s cubic-bezier(.12,.75,.1,1);transform:rotate(${this.rot}deg);position:relative;border:4px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.2)">
-   ${N.map((s,i)=>`<div style="position:absolute;left:50%;top:50%;transform:rotate(${i*seg+seg/2}deg) translateY(-95px) translateX(-50%);transform-origin:0 0;color:#fff;font-weight:800;font-size:13px;white-space:nowrap">${esc(s)}</div>`).join('')}</div></div>
+  setTimeout(()=>{clearInterval(tick);this.win=N[k];this.spin=false;if(CUR===this)rr();try{navigator.vibrate&&navigator.vibrate([60,40,120]);}catch(e){}},4300);
+ },
+ view(){
+  const N=this.N,n=Math.max(N.length,1),seg=360/n,W=this.WC,L=W.length;
+  const col=i=>(n>L&&i===n-1&&i%L===0)?W[1]:W[i%L];   // 처음·끝 칸 같은 색 피하기
+  const grad=N.length?N.map((_,i)=>`${col(i)} ${i*seg}deg ${(i+1)*seg}deg`).join(','):'#202d47 0deg 360deg';
+  const fs=n>14?10:n>8?12:13,lk=this.spin;
+  return `${fdCss}<div style="position:relative;width:min(260px,82vw);height:min(260px,82vw);margin:10px auto"><div style="position:absolute;left:50%;top:-8px;transform:translateX(-50%);font-size:26px;z-index:2">🔻</div>
+   <div id="wheel" style="width:100%;height:100%;border-radius:50%;background:conic-gradient(${grad});transition:transform 4.2s cubic-bezier(.12,.75,.1,1);transform:rotate(${this.rot}deg);position:relative;border:4px solid #202d47;box-shadow:0 4px 14px rgba(0,0,0,.35)">
+   ${N.map((s,i)=>`<div style="position:absolute;left:50%;top:50%;transform:rotate(${i*seg+seg/2}deg) translateY(-88px) translateX(-50%);transform-origin:0 0;color:#fff;font-weight:800;font-size:${fs}px;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.5)">${esc(s.length>7?s.slice(0,7)+'…':s)}</div>`).join('')}</div></div>
    <div id="rlwin">${this.win?`<div class="gbig" style="font-size:32px">🎉 ${esc(this.win)}</div>`:''}</div>
-   <input class="q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" value="${esc(this.names)}" oninput="CUR.names=this.value;CUR.N=null" placeholder="이름을 쉼표로" ${this.spin?'disabled':''}><button id="rlbtn" class="btn full" style="margin-top:8px" onclick="CUR.go()" ${this.spin?'disabled':''}>돌리기!</button>`;}});
+   <div class="fd-card">
+    ${fdTitle(this,'rlTitle','예: 오늘 커피 쏘는 사람')}
+    <div class="fd-h"><span>참가자 <b>${N.length}</b>/20</span>${N.length&&!lk?`<button class="fd-mini" onclick="CUR.clear('n')">전체 비우기</button>`:''}</div>
+    ${fdInput('n','rlIn',this.inN,'이름 입력 후 Enter · 카톡 명단 붙여넣기 OK',lk)}${fdChips(N,'n',lk)}
+   </div>
+   ${fdSeal(this)}
+   <button class="fd-btn fd-gold ${N.length>=2?'':'fd-dim'}" onclick="CUR.fair()" ${this.fbusy||lk?'disabled':''}>${this.fbusy?'봉인 만드는 중…':'🔒 공평 봉인 · 카톡 공유'}</button>
+   <div class="fd-note">만든 사람도 결과를 못 봐요. 카톡방의 다른 멤버가 처음 열 때 서버가 한 번만 추첨해요.</div>
+   <button id="rlbtn" class="fd-btn fd-sub ${N.length>=2?'':'fd-dim'}" onclick="CUR.go()" ${lk?'disabled':''}>${lk?'돌아가는 중…':'혼자 돌리기'}</button>`;
+ }},fdIn));
 // ===== 공통: 마지막 수 표시 · 극악 난이도 =====
 const AI_DELAY=1000;   // 내가 둔 뒤 AI가 두기까지 텀(ms)
 const HELL_DELAY=150;  // 극악은 AI가 직접 오래 생각하므로 텀을 짧게
