@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://xn--bc2b73r.kr/tto/">
 <style>
 :root{--bg:#f4f6f9;--card:#fff;--ink:#1d2433;--sub:#6b7486;--line:#e3e7ee;--blue:#2f6fde;
-  --cF:#aab3c1;--cC:#3fa45b;--cX:#3fa45b;--cL:#8fbf3a;--cR:#e8803a;--cJ:#a8282f;--cN:#f1f3f6;--cR1:#f2b25c;--cR3:#d4562c}
+  --cF:#1e2a3f;--cC:#3fa45b;--cX:#3fa45b;--cL:#8fbf3a;--cR:#e8803a;--cJ:#a8282f;--cN:#f1f3f6;--cR1:#f2b25c;--cR3:#d4562c}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-text-size-adjust:100%}
 .wrap{max-width:1180px;margin:0 auto;padding:12px 12px 40px}
@@ -91,7 +91,7 @@ h1{font-size:19px;margin:2px 0 2px;font-weight:900}
 .grid{display:grid;grid-template-columns:repeat(13,1fr);gap:2px;user-select:none}
 .cell{position:relative;aspect-ratio:1/1;border-radius:3px;overflow:hidden;background:var(--cN);cursor:pointer}
 .cell .fill{position:absolute;inset:0;display:flex}
-.cell span{position:absolute;left:3px;top:2px;font-size:clamp(8px,1.25vw,13px);font-weight:800;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.35);letter-spacing:-.3px}
+.cell span{position:absolute;left:3px;top:2px;font-size:clamp(9px,1.25vw,13px);font-weight:800;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.35);letter-spacing:-.3px}
 .cell.na{background:repeating-linear-gradient(135deg,#f1f3f6 0 4px,#e8ebf0 4px 6px)}
 .cell.na span{color:#b3b9c4;text-shadow:none}
 .cell.sel{outline:2px solid var(--ink);z-index:1}
@@ -100,7 +100,7 @@ h1{font-size:19px;margin:2px 0 2px;font-weight:900}
 .box .n{font-size:16px;font-weight:900}
 .box .p{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
 .box .k{position:absolute;right:10px;bottom:9px;font-size:11.5px;font-weight:700;opacity:.9;text-align:right;line-height:1.25}
-.box.F{color:#2b3240!important}
+.box.F{color:#dbe3f0!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 .box.on{outline:3px solid var(--ink);outline-offset:-3px}
 .box .go{position:absolute;right:10px;top:8px;font-size:12px;font-weight:800;opacity:.9}
 .box.no .go{font-weight:700;font-size:11px}
@@ -108,7 +108,7 @@ h1{font-size:19px;margin:2px 0 2px;font-weight:900}
 .abar button{flex:1 1 0;min-width:0;border:0;border-radius:8px;padding:7px 4px 6px;color:#fff;font:inherit;font-weight:900;font-size:13px;line-height:1.15;cursor:pointer;text-align:center;box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
 .abar button small{display:block;font-size:11px;font-weight:700;opacity:.92;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .abar button span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.abar button.F{color:#2b3240}.abar button.end{opacity:.55}
+.abar button.F{color:#dbe3f0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}.abar button.end{opacity:.55}
 .abar button:active{transform:translateY(1px)}
 .endnote{font-size:12px;color:var(--sub);min-height:0;margin:-2px 0 6px}
 .bar{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:8px 0 4px;background:var(--cN)}
@@ -131,6 +131,11 @@ h1{color:#eef2f8;font-size:22px;font-weight:800}.lead{color:#9aa8c2}
 .card{color:var(--ink);border-radius:16px}
 .chips button.on,.stk button.on,.view button.on{background:#e6bc68;color:#241a05;border-color:#e6bc68}
 .setbar button,.bin button{background:var(--blue);border-radius:11px}
+/* 12/15 1차 정비: 폴드 칸 다크 슬레이트(--cF) + 밝은 글씨 · 칸 테두리 · 모바일 13×13 글자 보정 (레이즈/콜/올인 색 --cR/--cC/--cJ 등은 그대로) */
+.cell{background:#111a2b;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.cell.fo span{color:#c9d4e6;text-shadow:none}
+.legend i,.hand .row i{box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
+@media(max-width:520px){.grid{gap:1px}.cell{border-radius:2px}.cell span{font-size:10px;left:2px;top:1px;letter-spacing:-.5px}}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="/hub/theme_dark.css">
@@ -181,7 +186,9 @@ function drawSel(){
 function hasPost(m,n,st){return m==='ante'&&Object.values(SPX).some(x=>+x.n===+n&&+x.st===+st&&x.nb>0);}
 function drawSum(){const el=document.getElementById('sum');if(!el)return;const mm=(MODES.find(x=>x[0]===S.m)||[])[1]||'';
   const cfg=S.m==='ante'&&(+S.n===9||(+S.n===8&&+S.st===100));
-  const why=hasPost(S.m,S.n,S.st)?' · 콜로 끝나는 줄은 플랍·턴·리버까지':cfg?(POSTST==='fail'||!API?' · 플랍 솔버: 서버에 연결이 안 돼요':POSTST==='loading'?' · 플랍 솔버 확인 중…':' · 플랍 솔버: 서버에 아직 데이터가 없어요'):' · 플랍 이후는 지금 토너먼트(BB앤티) 8명 100BB · 9명에서만 볼 수 있어요';
+  const why=hasPost(S.m,S.n,S.st)?' · 콜로 끝나는 줄은 플랍·턴·리버까지':cfg?'':' · 플랍 이후는 지금 토너먼트(BB앤티) 8명 100BB · 9명에서만 볼 수 있어요';
+  // 12/15: 플랍 솔버 데이터가 없거나(empty)·연결 실패(fail)·확인 중(loading)이면 첫 화면에 문구를 띄우지 않고 data-post 속성으로만 조용히 남겨요 (데이터가 오면 배지·이어보기는 그대로 떠요)
+  el.dataset.post=cfg&&!hasPost(S.m,S.n,S.st)?(POSTST==='fail'||!API?'fail':POSTST):'';
   el.innerHTML=`${esc(mm)} · ${S.m==='ft'?'남은 ':''}${S.n}명 · ${S.st}BB${hasPost(S.m,S.n,S.st)?'<span class="badge">플랍 솔버</span>':''}<small>${S.m==='ft'||S.m==='bubble'?'ICM':'칩 EV'} · 프리플랍 오픈 2.3BB${why}</small>`;}
 function openSet(){const box=document.getElementById('setBox');openModal('솔루션 고르기','',el=>{el.appendChild(box);box.hidden=false;});}
 document.getElementById('setBtn').onclick=openSet;
@@ -265,7 +272,8 @@ function draw(){
   let grid='';for(let a=0;a<13;a++)for(let b=0;b<13;b++){const h=a*13+b,v=hv(s,h);
     if(!v){grid+=`<div class="cell na" data-h="${h}"><span>${NAMES[h]}</span></div>`;continue;}
     const fill=AS.map(c=>{const i=A.indexOf(c);return v[i]>0?`<i style="flex:${v[i]};background:${col(c)};opacity:${VIEW==='mix'||VIEW===c?1:.2}"></i>`:'';}).join('');
-    grid+=`<div class="cell ${HSEL===h?'sel':''}" data-h="${h}"><div class="fill">${fill}</div><span>${NAMES[h]}</span></div>`;}
+    const fo=AS.every(c=>c==='F'||!(v[A.indexOf(c)]>0));   // 폴드만 있는 칸: 글씨를 조금 낮춰 폴드 배경 위에서 차분히
+    grid+=`<div class="cell ${HSEL===h?'sel':''} ${fo?'fo':''}" data-h="${h}"><div class="fill">${fill}</div><span>${NAMES[h]}</span></div>`;}
   // 오른쪽 행동 상자
   const rangeC=s[5]/100*1326;
   const boxes=AS.map(c=>{const i=A.indexOf(c),t=target(ST.h,cur.p,c);
@@ -396,7 +404,8 @@ function drawPost(){const D=PF.D;if(!D){main('<div class="e">플랍 불러오는
     if(s==='turn'&&PF.TN&&!PF.TN.exact)note=`<b>턴 카드 평균</b>이에요 (48장 평균이라 카드마다 다를 수 있어요).${(D.tc||{})[pkey(P.f)]?' 위 <b>턴</b> 칸을 눌러 카드를 고르면 그 카드 전략을 정확히 볼 수 있어요.':''}`;
     let grid='';for(let a=0;a<13;a++)for(let b=0;b<13;b++){const h=a*13+b,n=NAMES[h],v=nd.cls[n];
       if(!v){grid+=`<div class="cell na" data-h="${h}"><span>${n}</span></div>`;continue;}
-      grid+=`<div class="cell ${HSEL===h?'sel':''}" data-h="${h}"><div class="fill">${ord.map(i=>v[i]>0?`<i style="flex:${v[i]};background:${cols[i]};opacity:${VIEW==='mix'||VIEW===acts[i]?1:.2}"></i>`:'').join('')}</div><span>${n}</span></div>`;}
+      const fo=ord.every(i=>acts[i]==='FOLD'||!(v[i]>0));
+      grid+=`<div class="cell ${HSEL===h?'sel':''} ${fo?'fo':''}" data-h="${h}"><div class="fill">${ord.map(i=>v[i]>0?`<i style="flex:${v[i]};background:${cols[i]};opacity:${VIEW==='mix'||VIEW===acts[i]?1:.2}"></i>`:'').join('')}</div><span>${n}</span></div>`;}
     const boxes=ord.map(i=>`<div class="box ${acts[i]==='FOLD'?'F':''} ${VIEW===acts[i]?'on':''}" style="background:${cols[i]}!important" data-pview="${esc(acts[i])}"><span class="n">${esc(labs[i])}</span><span class="p">${r1(nd.all[i])}%</span><span class="go" data-pa="${esc(acts[i])}">이 행동으로 ›</span></div>`).join('');
     const bar=`<div class="bar">${ord.map(i=>`<span style="width:${nd.all[i]}%;background:${cols[i]}"></span>`).join('')}</div>`;
     const abar=`<div class="abar">${ord.map(i=>`<button type="button" class="${acts[i]==='FOLD'?'F':''}" style="background:${cols[i]}" data-pa="${esc(acts[i])}"><span>${esc(labs[i])}</span><small>${r1(nd.all[i])}%</small></button>`).join('')}</div>`;
