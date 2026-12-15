@@ -1,0 +1,187 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>🔒 공평 봉인 추첨 · 뚝섬</title><meta name="robots" content="noindex">
+<style>
+:root{--bg:#0a101d;--card:#172136;--sub:#202d47;--line:#2c3b5c;--tx:#f5f8fc;--tx2:#c3cee0;--gold:#e8bc52;--gtx:#12151b;--ok:#55cf83;--warn:#ff9458}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-text-size-adjust:100%}
+.w{max-width:560px;margin:0 auto;padding:16px 14px 48px}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px}
+.kd{display:inline-block;font-size:12px;color:var(--gtx);background:var(--gold);border-radius:20px;padding:3px 10px;font-weight:800}
+h1{font-size:21px;margin:8px 0 2px;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+.sub{font-size:13px;color:var(--tx2);margin:0}
+.bd{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;font-size:14px;margin:0}
+.bd dt{color:var(--tx2)}.bd dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.ok{color:var(--ok)}.warn{color:var(--warn)}
+.lbl{font-size:13px;color:var(--tx2);margin:0 0 8px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{background:var(--sub);border-radius:20px;padding:8px 12px;font-size:14px;font-weight:700;min-height:36px;overflow-wrap:anywhere}
+input.q{width:100%;min-height:44px;background:var(--sub);border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:10px 12px;font-size:16px;margin-bottom:10px}
+input.q::placeholder{color:#7f8fa6}
+.btn{display:block;width:100%;min-height:54px;border:0;border-radius:12px;background:var(--gold);color:var(--gtx);font-size:17px;font-weight:900;cursor:pointer}
+.btn.b2{background:var(--sub);color:var(--tx);font-size:15px;min-height:44px;margin-top:10px}
+.btn:disabled{opacity:.5;cursor:default}
+.note{background:var(--sub);border-radius:12px;padding:12px;color:var(--tx2);font-size:14px;line-height:1.55;margin-top:10px}
+.msg{color:var(--warn);font-size:14px;font-weight:700;margin-top:10px;min-height:1em}
+.fixed{display:inline-block;background:rgba(85,207,131,.15);color:var(--ok);border:1px solid rgba(85,207,131,.4);border-radius:20px;padding:5px 12px;font-size:13px;font-weight:800;margin-bottom:10px}
+.big{font-size:34px;font-weight:900;text-align:center;color:var(--gold);margin:14px 0 2px;overflow-wrap:anywhere;min-height:44px}
+.bigs{text-align:center;color:var(--tx2);font-size:13px;margin:0}
+.wbox{position:relative;width:min(300px,84vw);height:min(300px,84vw);margin:20px auto 6px}
+.ptr{position:absolute;left:50%;top:-12px;transform:translateX(-50%);width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:24px solid var(--gold);z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+#wheel{width:100%;height:100%;border-radius:50%;border:4px solid var(--sub);position:relative;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.wl{position:absolute;left:50%;top:50%;transform-origin:0 0;color:#fff;font-weight:800;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.ldrow{display:grid}
+.ldc{padding:0 2px;text-align:center;min-width:0}
+.lds{border:2px solid var(--line);background:var(--sub);border-radius:8px;padding:7px 2px;font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:.3s}
+.who{font-size:11px;font-weight:800;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:14px}
+table.res{width:100%;border-collapse:collapse;font-size:15px;margin-top:4px}
+table.res td{padding:10px 6px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+table.res td:last-child{text-align:right;font-weight:800}
+.hit{color:var(--gold)}
+@media(min-width:700px){.w{padding-top:28px}}
+</style></head><body><div class="w" id="app"><div class="card">불러오는 중…</div></div>
+<script>
+const API="https://211-233-211-164.sslip.io";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS=k=>{try{return localStorage.getItem(k)||'';}catch(e){return '';}};
+const COL=['#e4572e','#2e86de','#20bf6b','#d9a21b','#8854d0','#eb3b5a','#0fb9b1','#fa8231','#5f7391','#a55eea'];
+const wc=(i,n)=>(n>COL.length&&i===n-1&&i%COL.length===0)?COL[1]:COL[i%COL.length];   // 룰렛 처음·끝 칸 같은 색 피하기
+const CODE=(new URLSearchParams(location.search).get('c')||'').replace(/[^A-Za-z0-9]/g,'').slice(0,16);
+const MEM={tok:LS('mtok'),nick:LS('mnick')};
+let INFO=null,BUSY=false,RUN=0,JUST=false;
+const pad=v=>String(v).padStart(2,'0');
+const fmt=ts=>{if(!ts)return '';const d=new Date(ts*1000);return `${pad(d.getMonth()+1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;};
+const mine=()=>{try{return JSON.parse(LS('fair_mine')||'[]').includes(CODE);}catch(e){return false;}};
+function fail(t){$('app').innerHTML=`<div class="card"><b>🔒 공평 봉인 추첨</b><p class="note">${esc(t)}</p></div>`;}
+
+async function load(){
+ if(!CODE)return fail('주소가 잘못됐어요. 카톡에서 받은 링크로 다시 열어 주세요.');
+ if(/^__API/.test(API))return fail('서버 주소가 아직 설정되지 않았어요.');
+ try{
+  const r=await fetch(API+'/api/fair/info/'+CODE,{cache:'no-store'});const d=await r.json();
+  if(!d.ok)return fail('없거나 지워진 추첨이에요.');
+  INFO=d;render(false);
+ }catch(e){fail('불러오지 못했어요. 잠시 후 다시 열어 주세요.');}
+}
+
+function badge(){
+ const d=INFO,a=d.attempts_10m|0;
+ const att=a<=1?'<span class="ok">첫 시도 ✅</span>':`<span class="warn">10분 내 ${a}번째 생성 ⚠️</span>`;
+ const op=d.opened?`${esc(d.opened_by)} · ${esc(fmt(d.opened_ts)||d.opened_at_str)}`:'<span style="color:var(--tx2)">아직 아무도 안 열었어요</span>';
+ return `<div class="card"><p class="lbl">🛡️ 공정성 확인</p><dl class="bd">
+  <dt>만든 사람</dt><dd>${esc(d.owner)}${d.owner_member?'':' <span style="color:var(--tx2);font-weight:400">(비회원)</span>'}</dd>
+  <dt>생성 시각</dt><dd>${esc(fmt(d.created_ts)||d.created_str)}</dd>
+  <dt>시도 횟수</dt><dd>${att}</dd>
+  <dt>개봉</dt><dd>${op}</dd>
+  <dt>개봉 조건</dt><dd>${d.other_only?'만든 사람 말고 다른 사람만 열 수 있어요':'누구나 열 수 있어요'}</dd></dl></div>`;
+}
+
+function render(anim){
+ const d=INFO,isL=d.kind==='ladder';RUN++;
+ let h=`<div class="card"><span class="kd">${isL?'🪜 봉인 사다리':'🎡 봉인 룰렛'}</span><h1>${esc(d.title||(isL?'공평 봉인 사다리':'공평 봉인 룰렛'))}</h1>
+  <p class="sub">${d.opened?'추첨이 끝나 결과가 영구 고정됐어요':'만든 사람도 아직 결과를 몰라요'}</p></div>${badge()}`;
+ if(!d.opened){
+  const lock=d.other_only&&(mine()||(MEM.tok&&d.owner_member&&MEM.nick&&MEM.nick===d.owner));
+  h+=`<div class="card"><p class="lbl">참가자 ${d.names.length}명</p><div class="chips">${d.names.map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</div>
+   ${isL?`<p class="lbl">결과 항목</p><div class="chips">${d.results.map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</div>`:''}
+   ${lock?`<div class="note">🔒 이 기기에서 만든 추첨이에요. 카톡방의 다른 멤버가 눌러야 봉인이 열려요.</div>`:`
+   ${MEM.tok?`<p class="sub" style="margin-bottom:10px">${esc(MEM.nick)} 님으로 열어요</p>`:`<p class="lbl">닉네임 (개봉자로 기록돼요)</p><input id="nm" class="q" maxlength="20" autocomplete="off" placeholder="카톡 닉네임" value="${esc(LS('mnick')||LS('nick'))}">`}
+   <button id="ob" class="btn" onclick="openDraw()">🔓 봉인 해제하고 결과 보기</button>
+   <p class="sub" style="margin-top:8px">처음 누르는 순간 한 번만 추첨돼요. 그 뒤엔 누가 열어도 같은 결과예요.</p>`}
+   <div class="msg" id="msg"></div></div>`;
+  $('app').innerHTML=h;return;
+ }
+ h+=`<div class="card">${JUST?'<span class="fixed">🎉 방금 봉인을 열었어요 · 결과 고정</span>':'<span class="fixed">🔐 이미 개봉된 확정 결과</span>'}
+  ${isL?ladderHTML():wheelHTML()}
+  <button class="btn b2" onclick="replay()">🔁 애니메이션 다시 보기</button></div>`;
+ $('app').innerHTML=h;
+ isL?runLadder(anim):runWheel(anim);
+}
+
+async function openDraw(){
+ if(BUSY)return;
+ const box=$('nm'),nm=box?box.value.trim().slice(0,20):'';
+ if(!MEM.tok&&!nm){$('msg').textContent='닉네임을 적어 주세요';box&&box.focus();return;}
+ if(nm)try{localStorage.setItem('nick',nm);}catch(e){}
+ BUSY=true;const b=$('ob');b.disabled=true;b.textContent='봉인 여는 중…';
+ try{
+  const r=await fetch(API+'/api/fair/open/'+CODE,{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({token:MEM.tok,opener_name:nm,creator_key:LS('fair_ck')})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok){
+   const t=typeof d.detail==='string'?d.detail:'열지 못했어요. 잠시 후 다시 눌러 주세요';
+   if(r.status===400&&MEM.tok&&/닉네임/.test(t)){MEM.tok='';render(false);$('msg').textContent='로그인이 풀렸어요. 닉네임을 적고 다시 눌러 주세요';return;}
+   $('msg').textContent=t;b.disabled=false;b.textContent='🔓 봉인 해제하고 결과 보기';return;
+  }
+  INFO=d;JUST=!d.already_opened;render(true);
+ }catch(e){$('msg').textContent='인터넷 연결을 확인하고 다시 눌러 주세요';b.disabled=false;b.textContent='🔓 봉인 해제하고 결과 보기';}
+ finally{BUSY=false;}
+}
+function replay(){render(true);}
+
+// 🎡 룰렛: 바늘(위)에 당첨 칸 가운데가 오도록 회전
+function wheelHTML(){
+ const N=INFO.names,n=N.length,seg=360/n;
+ const grad=N.map((_,i)=>`${wc(i,n)} ${i*seg}deg ${(i+1)*seg}deg`).join(',');
+ const fs=n>14?11:n>8?12:14;
+ return `<div class="wbox" id="wbox"><div class="ptr"></div><div id="wheel" style="background:conic-gradient(${grad})">
+  ${N.map((s,i)=>`<div class="wl" data-a="${i*seg+seg/2}" style="font-size:${fs}px">${esc(s.length>7?s.slice(0,7)+'…':s)}</div>`).join('')}</div></div>
+  <div class="big" id="win"></div><p class="bigs" id="wins"></p>`;
+}
+function runWheel(anim){
+ const my=RUN,n=INFO.names.length,seg=360/n,k=INFO.outcome.winner_idx,end=360-(k*seg+seg/2);
+ const wh=$('wheel'),rad=Math.round($('wbox').offsetWidth*0.31);
+ wh.querySelectorAll('.wl').forEach(e=>e.style.transform=`rotate(${e.dataset.a}deg) translateY(-${rad}px) translateX(-50%)`);
+ const show=()=>{if(my!==RUN)return;$('win').textContent='🎉 '+INFO.outcome.winner_name;$('wins').textContent='당첨!';};
+ wh.style.transition='none';
+ if(!anim){wh.style.transform=`rotate(${end}deg)`;show();return;}
+ wh.style.transform='rotate(0deg)';wh.getBoundingClientRect();
+ wh.style.transition='transform 4s cubic-bezier(.12,.75,.1,1)';wh.style.transform=`rotate(${360*6+end}deg)`;
+ setTimeout(show,4100);
+}
+
+// 🪜 사다리: games_battle.html과 같은 좌표 (W=300, 줄 간격 18)
+function geo(){const n=INFO.names.length,o=INFO.outcome,W=300,H=o.rows*18+20,dx=W/n;return {n,W,H,x:i=>dx/2+i*dx};}
+function lpath(i){
+ const o=INFO.outcome,{n,x,H}=geo();let c=i;const p=[[x(c),10]];
+ for(let r=0;r<o.rows;r++){const y=20+r*18;
+  if(c<n-1&&o.rungs[r][c]){p.push([x(c),y],[x(c+1),y]);c++;}
+  else if(c>0&&o.rungs[r][c-1]){p.push([x(c),y],[x(c-1),y]);c--;}}
+ p.push([x(c),H-10]);return p;
+}
+function ladderHTML(){
+ const d=INFO,o=d.outcome,{n,W,H,x}=geo(),cols=`grid-template-columns:repeat(${n},1fr)`;
+ let svg=`<svg id="ldSvg" viewBox="0 0 ${W} ${H}" style="width:100%;display:block">`;
+ for(let i=0;i<n;i++)svg+=`<line x1="${x(i)}" y1="10" x2="${x(i)}" y2="${H-10}" stroke="#55688c" stroke-width="3"/>`;
+ o.rungs.forEach((row,r)=>row.forEach((v,c)=>{if(v){const y=20+r*18;svg+=`<line x1="${x(c)}" y1="${y}" x2="${x(c+1)}" y2="${y}" stroke="#55688c" stroke-width="3"/>`;}}));
+ svg+='</svg>';
+ const top=d.names.map((s,i)=>`<div class="ldc"><div class="lds" style="border-color:${COL[i%10]}">${esc(s)}</div></div>`).join('');
+ const bot=d.results.map((s,i)=>`<div class="ldc"><div class="lds" id="lr${i}">${esc(s)}</div><div class="who" id="lw${i}"></div></div>`).join('');
+ const tb=d.names.map((s,i)=>{const r=d.results[o.map[i]];return `<tr><td style="color:${COL[i%10]};font-weight:800">${esc(s)}</td><td class="${r!=='꽝'?'hit':''}">→ ${esc(r)}</td></tr>`;}).join('');
+ return `<div class="ldrow" style="${cols}">${top}</div>${svg}<div class="ldrow" style="${cols}">${bot}</div>
+  <div id="ldTb" style="display:none;margin-top:12px"><p class="lbl">전체 결과</p><table class="res">${tb}</table></div>`;
+}
+function ldReveal(i){
+ const o=INFO.outcome,j=o.map[i],c=COL[i%10],e=$('lr'+j),w=$('lw'+j);if(!e)return;
+ e.style.borderColor=c;e.style.background=c;e.style.color='#fff';w.style.color=c;w.textContent=INFO.names[i];
+}
+function runLadder(anim){
+ const my=RUN,svg=$('ldSvg'),n=INFO.names.length,dur=2600,gap=450;
+ for(let i=0;i<n;i++){
+  const pl=document.createElementNS('http://www.w3.org/2000/svg','polyline');
+  pl.setAttribute('points',lpath(i).map(p=>p.join(',')).join(' '));
+  pl.setAttribute('fill','none');pl.setAttribute('stroke',COL[i%10]);pl.setAttribute('stroke-width','5');
+  pl.setAttribute('stroke-linecap','round');pl.setAttribute('stroke-linejoin','round');pl.setAttribute('opacity','.92');
+  svg.appendChild(pl);
+  if(!anim){ldReveal(i);continue;}
+  const L=pl.getTotalLength();pl.style.strokeDasharray=L;pl.style.strokeDashoffset=L;pl.getBoundingClientRect();
+  pl.style.transition=`stroke-dashoffset ${dur}ms cubic-bezier(.4,0,.6,1) ${i*gap}ms`;pl.style.strokeDashoffset=0;
+  setTimeout(()=>{if(my===RUN)ldReveal(i);},i*gap+dur);
+ }
+ const tb=()=>{if(my===RUN&&$('ldTb'))$('ldTb').style.display='block';};
+ anim?setTimeout(tb,(n-1)*gap+dur+200):tb();
+}
+load();
+</script><script>/*__land__*/(function(){try{if(!window.ttAct){var TA={};window.ttAct=function(a){try{if(TA[a]||/bot|crawl|spider|slurp|yeti|lighthouse|headless/i.test(navigator.userAgent))return;TA[a]=1;var v='',n='';try{v=localStorage.getItem('vid')||'';n=localStorage.getItem('nick')||'';}catch(e){}fetch("https://211-233-211-164.sslip.io/api/visit",{method:'POST',headers:{'Content-Type':'application/json','ngrok-skip-browser-warning':'1'},body:JSON.stringify({a:a,p:"fair.html",n:n,v:v}),keepalive:true}).catch(function(){});}catch(e){}};}if(window.top!==window.self||/bot|crawl|spider|slurp|yeti|lighthouse|headless/i.test(navigator.userAgent))return;var v='',n='';try{v=localStorage.getItem('vid');if(!v){v=Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem('vid',v);}n=localStorage.getItem('nick')||'';}catch(e){}var f=(new URLSearchParams(location.search).get('from')||'').slice(0,30),rf=document.referrer||'',own=false;try{own=!!rf&&new URL(rf).host===location.host;}catch(e){}var b={p:"fair.html",n:n,v:v};if(f||!own){b.l=1;b.from=f;b.rf=own?'':rf.slice(0,200);}fetch("https://211-233-211-164.sslip.io/api/visit",{method:'POST',headers:{'Content-Type':'application/json','ngrok-skip-browser-warning':'1'},body:JSON.stringify(b),keepalive:true}).catch(function(){});}catch(e){}})();</script>
+</body></html>
