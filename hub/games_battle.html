@@ -681,13 +681,10 @@ G.push({k:'ladder',cat:'대전·도구',e:'🪜',n:'사다리 타기',d:'순서�
  COL:['#e4572e','#2e86de','#20bf6b','#f7b731','#8854d0','#eb3b5a','#0fb9b1','#fa8231','#7f8fa6','#a55eea'],
  MAX:10,IN:{n:'ldInN',r:'ldInR'},
  start(){
-  const old=v=>/^(철수, 영희, 민수, 지수|꽝, 꽝, 커피, 꽝)$/.test(v)?'':v;   // 예전 예시값이 저장돼 있으면 비우기
-  this.N=fdSplit(old(lsGet('ld_names',''))).slice(0,10);
-  this.R=fdSplit(old(lsGet('ld_res',''))).slice(0,10);
-  this.title=lsGet('ld_title','');
+  this.N=[];this.R=[];this.title='';
   this.inN='';this.inR='';this.game=null;this.busy=false;this.last=-1;this.sealed=null;this.fbusy=false;rr();
  },
- save(){lsSet('ld_names',this.N.join(', '));lsSet('ld_res',this.R.join(', '));lsSet('ld_title',this.title||'');},
+ save(){},
  locked(){return !!this.game;},
  fill(){while(this.R.length<this.N.length)this.R.push('꽝');this.sealed=null;this.save();rr();},
  // 당첨 1칸 + 나머지 꽝 (이미 적은 결과 중 '꽝'이 아닌 첫 항목을 당첨 이름으로 씀)
@@ -826,11 +823,9 @@ G.push({k:'roulette',cat:'대전·도구',e:'🎡',n:'룰렛 돌리기',d:'이�
  MAX:20,IN:{n:'rlIn'},
  WC:['#e05a5a','#e8a33d','#3a9d3f','#2f80ed','#8e5bd8','#d65db1','#17a2b8','#9a5a2a'],
  start(){
-  const v=lsGet('rl_names','구우, 해솔, 호야, KJ, 타이슨');
-  this.N=fdSplit(Array.isArray(v)?v.join(','):v).slice(0,20);
-  this.title=lsGet('rl_title','');this.inN='';this.rot=0;this.win=null;this.spin=false;this.sealed=null;this.fbusy=false;rr();
+  this.N=[];this.title='';this.inN='';this.rot=0;this.win=null;this.spin=false;this.sealed=null;this.fbusy=false;rr();
  },
- save(){lsSet('rl_names',this.N.join(', '));lsSet('rl_title',this.title||'');},
+ save(){},
  locked(){return this.spin;},
  fair(){if(this.N.length<2){toast('2명 이상 넣어주세요');return;}return fdFair(this,'roulette',this.N.slice(),[]);},
  reshare(){if(this.sealed)fdShare(this.sealed);},
