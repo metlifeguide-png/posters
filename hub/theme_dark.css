@@ -171,3 +171,7 @@ html, body, * {
 ::-webkit-scrollbar-track { background: var(--du-canvas); }
 ::-webkit-scrollbar-thumb { background: var(--du-s3); border-radius: 4px; }
 ::-webkit-scrollbar-thumb:hover { background: #2e374b; }
+
+/* 12/18 단독 페이지(/c/·해외 일정·핸드복기) 맨 위 허브로 돌아가는 줄 — 허브 안 iframe 에서는 안 나옴 */
+.tsk-mini{display:flex;align-items:center;min-height:40px;padding:0 14px;background:#121b2e;border-bottom:1px solid var(--du-line);font-size:13.5px;font-weight:700}
+.tsk-mini a{color:var(--du-t1);text-decoration:none;padding:8px 0}.tsk-mini a:hover{color:var(--du-gold2)}
