@@ -134,6 +134,8 @@ h1{color:#eef2f8;font-size:22px;font-weight:800}.lead{color:#9aa8c2}
 /* 12/15 1차 정비: 폴드 칸 다크 슬레이트(--cF) + 밝은 글씨 · 칸 테두리 · 모바일 13×13 글자 보정 (레이즈/콜/올인 색 --cR/--cC/--cJ 등은 그대로) */
 .cell{background:#111a2b;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
 .cell.fo span{color:#c9d4e6;text-shadow:none}
+/* 12/18 주황·연두 바탕(레이즈 --cR·--cR1·--cR3·림프 --cL) 버튼은 흰 글씨가 흐려서(대비 2.8) 짙은 글씨로 · 칸 색은 그대로 */
+button[style*="var(--cR"],button[style*="var(--cL"]{color:#17120a!important;text-shadow:none!important}
 .legend i,.hand .row i{box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
 @media(max-width:520px){.grid{gap:1px}.cell{border-radius:2px}.cell span{font-size:10px;left:2px;top:1px;letter-spacing:-.5px}}
 </style>
