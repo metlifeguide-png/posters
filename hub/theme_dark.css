@@ -78,8 +78,8 @@ input::placeholder, textarea::placeholder {
   color: var(--du-t1) !important;
 }
 
-/* 헤더·상단 바·탭 스트립 통일 (12/18: 카드 안 .top·.bar 는 제외 — 종합캘린더 대회 카드 안에 검은 띠가 한 겹 더 생겨 '박스 안 박스'였음) */
-header, .top:not(.card .top), .topbar, .hdr, .nav, .tabs, .bar:not(.card .bar), .sticky-bar {
+/* 헤더·상단 바·탭 스트립 통일 (12/18: 화면 맨 위 줄로 쓰인 것만 — 흔한 이름 .top·.tabs·.bar 가 카드 안·내용 줄에도 걸려 종합캘린더 카드·필터 줄, 핸드복기 '비회원' 줄에 검은 띠가 생겼음) */
+header, body > .top, .wrap > .top, .topbar, .hdr, .nav, body > .tabs, body > .bar, .sticky-bar {
   background-color: rgba(18, 22, 31, .95) !important;
   border-color: var(--du-line) !important;
   color: var(--du-t1) !important;
