@@ -23,7 +23,7 @@ body{background:var(--bg)}
 .lvs{display:grid;gap:10px}
 .lvc{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font:inherit;color:var(--ink);cursor:pointer;box-shadow:var(--shadow)}
 .lvc:active{border-color:var(--felt2)}
-.lvc .bd{flex:0 0 52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:15px}
+.lvc .bd{flex:0 0 52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:15px}.lvc .bd.sm{font-size:12px;letter-spacing:-.3px;padding:0 3px;white-space:nowrap}   /* 12/18 WSOP 배지 넘침 → 첫 낱말만 작은 글씨로 */
 .lvc .tx{flex:1;min-width:0}.lvc .nm{font-weight:700;font-size:16.5px}.lvc .ds{color:var(--sub);font-size:13px;line-height:1.45;margin-top:2px}
 .lvc .pb{height:5px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}.lvc .pb i{display:block;height:100%;background:var(--du-gold)}
 .lvc .ct{font-size:12.5px;color:var(--sub);white-space:nowrap}
@@ -73,7 +73,7 @@ summary,.learn .h,.sec.key h2{color:var(--du-gold)}
 <div class="dim" id="dim"></div>
 <div class="sheet" id="sheet"><div class="grab"></div><div class="hd"><b id="shT"></b><span id="shS"></span><select id="shL" aria-label="등급 바꾸기"></select></div><ol id="shList"></ol></div>
 <script>
-const LV=[['WSOP 실전','w','WSOP 파이널 핸드로 먼저 판단하기'],['초급','b','룰·핸드 랭킹·포지션·팟오즈 기초'],['중급','i','아웃츠·에퀴티·레인지 콤보·푸시/폴드'],['상급','a','알파·MDF·블러프 비율·c-bet·3벳·SPR'],['고급','e','블로커·밸런스·ICM·헤즈업 솔버'],['프로','p','익스플로잇·사이징·멀티웨이·토너 운영'],['실전','r','한 판을 처음부터 끝까지 따라가는 응용'],['마스터','m','대회 입상자를 위한 토너·ICM·포스트플랍 심화']];
+const LV=[['초급','b','룰·핸드 랭킹·포지션·팟오즈 기초'],['중급','i','아웃츠·에퀴티·레인지 콤보·푸시/폴드'],['상급','a','알파·MDF·블러프 비율·c-bet·3벳·SPR'],['고급','e','블로커·밸런스·ICM·헤즈업 솔버'],['프로','p','익스플로잇·사이징·멀티웨이·토너 운영'],['실전','r','한 판을 처음부터 끝까지 따라가는 응용'],['마스터','m','대회 입상자를 위한 토너·ICM·포스트플랍 심화'],['WSOP 실전','w','WSOP 파이널 핸드로 실전 판단 연습']];
 const $=id=>document.getElementById(id);
 const LS={get(k,d){try{const v=localStorage.getItem('tt_'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem('tt_'+k,JSON.stringify(v));}catch(e){}}};
 let ALL=[],BY={},done=LS.get('done',{}),cur=null,fs=LS.get('fs',17),saveT=0;
@@ -109,7 +109,7 @@ function home(){
   const nDone=n=>BY[n].filter(x=>done[x.f]).length;
   $('view').innerHTML=`<div class="home"><h1>어디부터 읽을까요?</h1><p class="sub">초급부터 순서대로 읽으면 앞 장에서 배운 계산을 이어서 써요.</p>
   ${li?`<button class="cont" onclick="go('${li.f}')"><div class="l">이어 읽기</div><div class="t">${esc(li.등급)} ${li.idx}장 · ${esc(clean(li.제목))}</div><div class="s">${Math.round((last.p||0)*100)}% 읽음</div></button>`:''}
-  <div class="lvs">${LV.filter(([n])=>BY[n].length).map(([n,c,ds])=>{const t=BY[n].length,k=nDone(n);return `<button class="lvc" onclick="openLevel('${n}')"><span class="bd bg-${c}">${n}</span><span class="tx"><div class="nm">${n} 과정</div><div class="ds">${ds}</div><div class="pb"><i style="width:${t?k/t*100:0}%"></i></div></span><span class="ct">${k} / ${t}장</span></button>`;}).join('')}</div></div>`;
+  <div class="lvs">${LV.filter(([n])=>BY[n].length).map(([n,c,ds])=>{const t=BY[n].length,k=nDone(n);return `<button class="lvc" onclick="openLevel('${n}')"><span class="bd bg-${c}${n.length>2?' sm':''}">${n.split(' ')[0]}</span><span class="tx"><div class="nm">${n} 과정</div><div class="ds">${ds}</div><div class="pb"><i style="width:${t?k/t*100:0}%"></i></div></span><span class="ct">${k} / ${t}장</span></button>`;}).join('')}</div></div>`;
   scrollTo(0,0);
 }
 function openLevel(n){
