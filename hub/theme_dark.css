@@ -79,7 +79,7 @@ input::placeholder, textarea::placeholder {
 }
 
 /* 헤더·상단 바·탭 스트립 통일 (12/18: 화면 맨 위 줄로 쓰인 것만 — 흔한 이름 .top·.tabs·.bar 가 카드 안·내용 줄에도 걸려 종합캘린더 카드·필터 줄, 핸드복기 '비회원' 줄에 검은 띠가 생겼음) */
-header, body > .top, .wrap > .top, .topbar, .hdr, .nav, body > .tabs, body > .bar, .sticky-bar {
+body > header, body > .top, .wrap > .top, .topbar, .hdr, .nav, body > .tabs, body > .bar, .sticky-bar {
   background-color: rgba(18, 22, 31, .95) !important;
   border-color: var(--du-line) !important;
   color: var(--du-t1) !important;
@@ -126,6 +126,19 @@ hr { border-color: var(--du-line) !important; }
   color: #c8d4e8 !important;
   border-color: rgba(255, 255, 255, .18) !important;
 }
+/* 12/18 캘린더 '전체·매장 대회…' 밑줄 탭: 고른 탭에 금색 칸(탭 안의 탭처럼 보임) 대신 밑줄만 */
+.filters.tabs .chip.on { background: none !important; border-color: transparent !important; border-bottom-color: var(--du-gold) !important; }
+/* 12/18 캘린더 카드 안 태그(바인·주최사·티켓): 칩 박스(박스 안 박스) 대신 '·'로 이은 글씨 줄 · qr 의 .tag 는 .tags 밖이라 그대로 */
+.card .tags .tag {
+  background: none !important;
+  border: 0 !important;
+  padding: 0 !important;
+  color: var(--du-t2) !important;
+  font-size: 13px;
+}
+.card .tags .tag + .tag::before { content: "·"; margin: 0 6px 0 1px; color: var(--du-t3); }
+.card .tags .tag.gtd { color: #f4cc6a !important; }
+.card .tags .tag.mainb { color: #8fb6ff !important; font-weight: 700; }
 .card.main {
   background: #1b2842 !important;
   border-color: rgba(232, 188, 82, .34) !important;
