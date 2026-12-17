@@ -2725,6 +2725,8 @@ const PET_MED={
    '<div id="mxsay" style="position:absolute;left:50%;top:62px;transform:translateX(-50%);z-index:11;white-space:nowrap;font-weight:900;font-size:13px;background:#fffe;border-radius:12px;padding:3px 10px;box-shadow:0 2px 6px #0003;pointer-events:none;opacity:0"></div>'+
    '<button class="btn" style="position:absolute;right:8px;bottom:8px;z-index:12;padding:3px 10px;font-size:12px" onpointerdown="event.stopPropagation()" onclick="PET_MED.quit(CUR)">그만하기</button></div>';}
 };
+// ===================== 🌙 뚝섬펫 화면 다크 (12/18) — 펫 페이지(games_pet.html)에만 들어감 · 색은 공용 /hub/theme_dark.css 1곳 + 이 페이지만의 버튼 몇 개 · 펫 그림·장면 색은 그대로 ===================== /*split:pet*/
+(function(){const h=document.head;if(!h||document.getElementById('petDark'))return;const l=document.createElement('link');l.rel='stylesheet';l.href='/hub/theme_dark.css';l.id='petDark';h.appendChild(l);const s=document.createElement('style');s.textContent='.tabs button{background:var(--du-s1);border-color:var(--du-line);color:var(--du-t2)}.tabs button.on{background:var(--du-gsoft);border-color:rgba(229,184,75,.5);color:var(--du-gold)}.np button,.ctl button{background:var(--du-s2);border-color:var(--du-line);color:var(--du-t1)}.tile{background:var(--du-s1);border-color:var(--du-line)}.tile .b{color:var(--du-gold)}.sec{color:var(--du-gold)}.gst b,.gbig{color:var(--du-gold)}.gok{background:var(--du-s2)}.toast{background:var(--du-s3)}';h.appendChild(s);})();
 /* 11/02 탐험·정원 창이 열려 있어도 똥 치우기·목욕·약 같은 놀이를 누르면 그 놀이가 먼저 보이게 (전엔 탐험 화면에 가려 안 됨) · 끝나면 다시 탐험·정원 */
 function petMiniOn(g){return ['_pl','_wk','_ft','_ck','_mx','_ba','_cl','_pt','_hd','_rx','_rc','_pz','_cr','_bf','_pk','_cs','_md','_fg'].some(k=>g[k]);}
 // ===== 🐣 뚝섬펫 v2 (다마고치 · 7일 키우기 · 이름+비번 로그인 · 20종 선택) =====
