@@ -1,30 +1,31 @@
 /* 🎨 뚝섬유원지 공용 다크 테마 단일 원본 (templates/theme_dark.css → /hub/theme_dark.css)
  * 모든 독립 탭(intl·calendar·map·qr·tto·aof·blog/read)이 이 1개 파일을 공통으로 불러
+ * (12/18 구우 님 최종 시안 v1) 남색 기운 뺀 검정 계열 #0e0f12 → #17191e → #1f2228
  * Linear 다크 표면 계단(#0b0e14 → #12161f → #181e2b) + 뚝섬 골드(#e5b84b) 1색으로 통일합니다.
  * (포커 GTO/AOF 레인지 매트릭스 셀 색 --cF/--cC/--cR 등은 건드리지 않음) */
 :root {
-  --du-canvas: #0a101d;
-  --du-s1: #172136;
-  --du-s2: #202d47;
-  --du-s3: #293958;
+  --du-canvas: #0e0f12;
+  --du-s1: #17191e;
+  --du-s2: #1f2228;
+  --du-s3: #2a2d35;
   --du-line: rgba(255, 255, 255, .15);
   --du-line2: rgba(255, 255, 255, .24);
   --du-t1: #f5f8fc;
-  --du-t2: #d4ddeb;
-  --du-t3: #a7b4ca;
+  --du-t2: #d6d9df;
+  --du-t3: #a9aeb8;
   --du-gold: #e8bc52;
   --du-gold2: #f4cc6a;
   --du-gink: #12151b;
   --du-gsoft: rgba(232, 188, 82, .16);
 
   /* 각 독립 페이지의 기존 토큰 이름을 선명한 다크 네이비 1톤으로 매핑 */
-  --bg: #0a101d;
-  --paper: #0a101d;
-  --paper2: #172136;
-  --surface: #172136;
-  --surface2: #202d47;
-  --card: #172136;
-  --pn: #172136;
+  --bg: #0e0f12;
+  --paper: #0e0f12;
+  --paper2: #17191e;
+  --surface: #17191e;
+  --surface2: #1f2228;
+  --card: #17191e;
+  --pn: #17191e;
   --line: rgba(255, 255, 255, .15);
   --ln: rgba(255, 255, 255, .16);
   --border: rgba(255, 255, 255, .15);
@@ -33,11 +34,11 @@
   --text: #f5f8fc;
   --tx: #f5f8fc;
   --pg-text: #f5f8fc;
-  --sub: #c3cee0;
-  --muted: #b4c1d6;
-  --mu: #b4c1d6;
-  --pg-muted: #b4c1d6;
-  --navy: #0a101d;
+  --sub: #c4c8d0;
+  --muted: #b3b8c2;
+  --mu: #b3b8c2;
+  --pg-muted: #b3b8c2;
+  --navy: #0e0f12;
   --accent: #e8bc52;
   --accent-soft: rgba(232, 188, 82, .16);
   --ac: #e8bc52;
@@ -45,7 +46,7 @@
   --brass: #e8bc52;
   --chip: #22304c;
   --main-soft: #1b2842;
-  --online-soft: #202d47;
+  --online-soft: #1f2228;
   --gold-soft: rgba(232, 188, 82, .16);
   --sh: none;
 }
@@ -177,7 +178,7 @@ hr { border-color: var(--du-line) !important; }
 /* 12/15 1차 정비: 표준 속성도 지정 — Firefox·최신 Chrome/Edge·모바일에서 흰 트랙이 튀지 않게
  * (scrollbar-width:none 을 클래스로 준 칩 줄 등은 선택자가 더 구체적이라 그대로 숨김 유지) */
 html, body, * {
-  scrollbar-color: #293958 #0a101d;
+  scrollbar-color: #2a2d35 #0e0f12;
   scrollbar-width: thin;
 }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
@@ -186,5 +187,5 @@ html, body, * {
 ::-webkit-scrollbar-thumb:hover { background: #2e374b; }
 
 /* 12/18 단독 페이지(/c/·해외 일정·핸드복기) 맨 위 허브로 돌아가는 줄 — 허브 안 iframe 에서는 안 나옴 */
-.tsk-mini{display:flex;align-items:center;min-height:40px;padding:0 14px;background:#121b2e;border-bottom:1px solid var(--du-line);font-size:13.5px;font-weight:700}
+.tsk-mini{display:flex;align-items:center;min-height:40px;padding:0 14px;background:#131418;border-bottom:1px solid var(--du-line);font-size:13.5px;font-weight:700}
 .tsk-mini a{color:var(--du-t1);text-decoration:none;padding:8px 0}.tsk-mini a:hover{color:var(--du-gold2)}
