@@ -5,7 +5,8 @@
  * (포커 GTO/AOF 레인지 매트릭스 셀 색 --cF/--cC/--cR 등은 건드리지 않음) */
 :root {
   --du-canvas: #0e0f12;
-  --du-s1: #17191e;
+  --du-s1: #0e0f12;   /* (12/18 구우 님 C안) 카드 바탕 = 페이지 바탕, 칸은 테두리로만 구분 */
+  --du-pop: #17191e;  /* 떠 있는 창·입력칸·칩은 조금 밝게 */
   --du-s2: #1f2228;
   --du-s3: #2a2d35;
   --du-line: rgba(255, 255, 255, .15);
@@ -21,11 +22,11 @@
   /* 각 독립 페이지의 기존 토큰 이름을 선명한 다크 네이비 1톤으로 매핑 */
   --bg: #0e0f12;
   --paper: #0e0f12;
-  --paper2: #17191e;
-  --surface: #17191e;
+  --paper2: #0e0f12;
+  --surface: #0e0f12;
   --surface2: #1f2228;
-  --card: #17191e;
-  --pn: #17191e;
+  --card: #0e0f12;
+  --pn: #0e0f12;
   --line: rgba(255, 255, 255, .15);
   --ln: rgba(255, 255, 255, .16);
   --border: rgba(255, 255, 255, .15);
@@ -44,8 +45,8 @@
   --ac: #e8bc52;
   --gd: #e8bc52;
   --brass: #e8bc52;
-  --chip: #22304c;
-  --main-soft: #1b2842;
+  --chip: #2a2d35;
+  --main-soft: #1f2228;
   --online-soft: #1f2228;
   --gold-soft: rgba(232, 188, 82, .16);
   --sh: none;
@@ -60,7 +61,7 @@ html, body {
 /* 공통 입력·검색·셀렉트 다크 통일 */
 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
 select, textarea {
-  background: var(--du-s1) !important;
+  background: var(--du-pop) !important;
   color: var(--du-t1) !important;
   border-color: var(--du-line2) !important;
 }
@@ -69,7 +70,7 @@ input::placeholder, textarea::placeholder {
 }
 
 /* 공통 카드·박스·패널·표면 하드코딩 흰색 제거 */
-.card, .box, .panel, .sheet, .modal-box, .pop,
+.card, .box, .panel,
 .sch-box, .sch-l, .sch-c, .sch-hint,
 .ev-card, .evc, .intl-card, .mcard, .pub-card,
 .cal-wrap, .cal-card, .cal-day, .day-box, .ev-row,
@@ -79,9 +80,16 @@ input::placeholder, textarea::placeholder {
   color: var(--du-t1) !important;
 }
 
+/* 떠 있는 창은 카드보다 조금 밝게 (C안) */
+.sheet, .modal-box, .pop {
+  background-color: var(--du-pop) !important;
+  border-color: var(--du-line) !important;
+  color: var(--du-t1) !important;
+}
+
 /* 헤더·상단 바·탭 스트립 통일 (12/18: 화면 맨 위 줄로 쓰인 것만 — 흔한 이름 .top·.tabs·.bar 가 카드 안·내용 줄에도 걸려 종합캘린더 카드·필터 줄, 핸드복기 '비회원' 줄에 검은 띠가 생겼음) */
 body > header, body > .top, .wrap > .top, .topbar, .hdr, .nav, body > .tabs, body > .bar, .sticky-bar {
-  background-color: rgba(18, 22, 31, .95) !important;
+  background-color: rgba(19, 20, 24, .96) !important;
   border-color: var(--du-line) !important;
   color: var(--du-t1) !important;
 }
@@ -93,7 +101,7 @@ hr { border-color: var(--du-line) !important; }
 
 /* 칩·필터 버튼 기본/활성 통일 */
 .chip, .pill, .tab, .flt button, .chips button, .seg button {
-  background-color: var(--du-s1);
+  background-color: var(--du-pop);
   border-color: var(--du-line);
   color: var(--du-t2);
 }
@@ -141,7 +149,7 @@ hr { border-color: var(--du-line) !important; }
 .card .tags .tag.gtd { color: #f4cc6a !important; }
 .card .tags .tag.mainb { color: #8fb6ff !important; font-weight: 700; }
 .card.main {
-  background: #1b2842 !important;
+  background: var(--du-s1) !important;
   border-color: rgba(232, 188, 82, .34) !important;
 }
 .card .chev { color: #8fa1bf !important; }
@@ -149,10 +157,10 @@ hr { border-color: var(--du-line) !important; }
 /* 해외·국내 일정 타임라인(간트표) 흰 격자선 제거 · 글씨/막대 시인성 강화 */
 .sch-r { border-bottom: 1px solid rgba(255, 255, 255, .08) !important; }
 .sch-t .bg div { border-right: 1px dashed rgba(255, 255, 255, .08) !important; }
-.sch-r.schhd, .sch-r.schhd .sch-l { background: #1c2942 !important; color: #f5f8fc !important; }
+.sch-r.schhd, .sch-r.schhd .sch-l { background: var(--du-s2) !important; color: #f5f8fc !important; }
 .sch-r.schhd .sch-t div { border-right: 1px solid rgba(255, 255, 255, .14) !important; color: #dce5f5 !important; font-size: 12px !important; }
 .sch-l {
-  background: #131c2e !important;
+  background: var(--du-canvas) !important;
   border-right: 1px solid rgba(255, 255, 255, .14) !important;
   color: #f5f8fc !important;
   font-size: 12.5px !important;
@@ -168,11 +176,11 @@ hr { border-color: var(--du-line) !important; }
 .sch-b.on { background: #e8bc52 !important; color: #12151b !important; }
 .sch-b.on span { color: #12151b !important; }
 .sch-sec, .sch-sec.main {
-  background: #22304c !important;
+  background: var(--du-s3) !important;
   color: #f5f8fc !important;
   border: 1px solid rgba(255, 255, 255, .14);
 }
-.sch-c .t span { background: #22304c !important; color: #e2eaf8 !important; }
+.sch-c .t span { background: var(--du-s3) !important; color: #e2eaf8 !important; }
 
 /* 스크롤바 다크 통일 */
 /* 12/15 1차 정비: 표준 속성도 지정 — Firefox·최신 Chrome/Edge·모바일에서 흰 트랙이 튀지 않게
