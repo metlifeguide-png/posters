@@ -82,7 +82,7 @@ details.more summary{cursor:pointer;color:var(--accent);font-weight:600}
 .chart{display:grid;grid-template-columns:repeat(13,1fr);gap:2px;user-select:none}
 .c{aspect-ratio:1/1;border-radius:4px;background:var(--cell);display:flex;align-items:center;justify-content:center;
    font-size:clamp(8px,2.3vw,12px);font-weight:600;color:var(--muted);cursor:pointer;position:relative;overflow:hidden}
-.c.dim{background:var(--dim);color:var(--line)}
+.c.dim{background:var(--dim);color:var(--muted)}
 .c .bars{position:absolute;inset:0;display:flex;flex-direction:column-reverse}
 .c .bars i{display:block;width:100%}
 .c em{position:relative;font-style:normal}
@@ -224,7 +224,7 @@ body.isetc .noetc{display:none!important}
 #ezEntD .ez-ctl .row2{display:flex!important;gap:3px!important}
 #ezEntD .ez-ctl .row2>.bt{flex:0 0 30px!important;width:30px!important;height:42px!important;padding:0!important;font-size:20px!important;border-radius:10px!important}
 #ezEntD .ez-ctl .row2>input{flex:1 1 auto!important;min-width:0!important;height:42px!important;font-size:19px!important;padding:0 2px!important}
-@media(max-width:520px){#easy .ez-row3,#ezVar .ez-row3{gap:6px!important}#easy .ez-row3 .ez-ctl .row2,#ezEntD .ez-ctl .row2{gap:2px!important}#easy .ez-row3 .ez-ctl .row2>.bt,#ezEntD .ez-ctl .row2>.bt{flex:0 0 24px!important;width:24px!important;font-size:18px!important;border-radius:8px!important}#easy .ez-row3 .ez-ctl .row2>input{font-size:17px!important}#easy .ez-row3 .ez-ctl .row2>input::placeholder{font-size:11px}}
+@media(max-width:520px){#easy .ez-row3,#ezVar .ez-row3{gap:6px!important}#easy .ez-row3 .ez-ctl .row2,#ezEntD .ez-ctl .row2{gap:2px!important}#easy .ez-row3 .ez-ctl .row2>.bt,#ezEntD .ez-ctl .row2>.bt{flex:0 0 32px!important;min-width:32px!important;width:32px!important;font-size:18px!important;border-radius:8px!important}#easy .ez-row3 .ez-ctl .row2>input{font-size:17px!important}#easy .ez-row3 .ez-ctl .row2>input::placeholder{font-size:11px}}
 
 /*mtttab*/ body.mtttab .modebar~*:not(#mttTab):not(script):not(style){display:none!important}
 body.mtttab .modebar~#mttTab:not(script):not(style){display:block!important}
