@@ -267,6 +267,10 @@ h1{color:#eef2f8;font-weight:800}header .sub{color:#9aa8c2}
 .opt{border-radius:11px}
 :root{--push:#d9482b;--push-soft:#fbe3dc;--raise:#0f7a4f;--raise-soft:#b9dccb;--call:#1d6fd6;--flat:#7a52c7;--vil:#b594ff;--vil-soft:#2a2140}
 .chip.on,.ranks button.on{background:#e6bc68;color:#241a05;border-color:#e6bc68}
+/* 12/28 [홈UI] P0: 차트 빈/폴드 칸만 다크 1톤 + 선명한 글씨 (액션 색 --push/--raise/--call/--flat 은 그대로) */
+:root{--cell:#1f2228;--dim:#17191e}
+.c,.c.dim{color:#d6d9df}
+#mttTab .c.o{color:#12151b}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="/hub/theme_dark.css">
@@ -287,22 +291,22 @@ h1{color:#eef2f8;font-weight:800}header .sub{color:#9aa8c2}
   <div class="ez-status" id="ezStatus"></div>
   <div id="ezEtcBox"></div>
   <div class="ez-grid noetc">
-    <div class="ez-ctl"><div class="k"><b>게임 시작 시각</b></div><select id="ezStart"></select></div>
-    <div class="ez-ctl"><div class="k">블라인드 레벨</div><select id="ezLevel"></select></div>
+    <div class="ez-ctl"><div class="k"><b>게임 시작 시각</b></div><select id="ezStart" aria-label="게임 시작 시각"></select></div>
+    <div class="ez-ctl"><div class="k">블라인드 레벨</div><select id="ezLevel" aria-label="블라인드 레벨"></select></div>
   </div>
   <details class="more" id="ezEntD"><summary id="ezEntSum">총 바이인 수 · 마감 예상</summary>
-    <div class="ez-ctl" style="margin-top:6px"><div class="k"><b>총 바이인 수</b></div><div class="row2"><input id="ezEntries" type="number" inputmode="numeric" min="2" style="font-size:20px;font-weight:800;text-align:center"></div></div>
-    <div class="ez-ctl" id="ezFinBox" style="margin-top:6px"><div class="k"><b>마감 예상 바이인</b></div><div class="row2"><input id="ezFin" type="number" inputmode="numeric" min="2" style="font-size:18px;font-weight:800;text-align:center"></div><div class="k" id="ezFinHint" style="margin:4px 0 0"></div></div>
+    <div class="ez-ctl" style="margin-top:6px"><div class="k"><b>총 바이인 수</b></div><div class="row2"><input id="ezEntries" aria-label="총 바이인 수" type="number" inputmode="numeric" min="2" style="font-size:20px;font-weight:800;text-align:center"></div></div>
+    <div class="ez-ctl" id="ezFinBox" style="margin-top:6px"><div class="k"><b>마감 예상 바이인</b></div><div class="row2"><input id="ezFin" aria-label="마감 예상 바이인" type="number" inputmode="numeric" min="2" style="font-size:18px;font-weight:800;text-align:center"></div><div class="k" id="ezFinHint" style="margin:4px 0 0"></div></div>
   </details>
   <h3>계속 바뀌는 수치</h3>
   <div class="ez-row3">
-    <div class="ez-ctl"><div class="k">라이브</div><div class="row2"><button type="button" class="bt red" data-ez="bust">−</button><input id="ezPlayersIn" type="number" inputmode="numeric" min="2"><button type="button" class="bt" data-ez="p+">+</button></div></div>
-    <div class="ez-ctl"><div class="k">내 등수</div><div class="row2"><input id="ezRank" type="number" inputmode="numeric" min="1" placeholder="예: 20"></div></div>
-    <div class="ez-ctl"><div class="k">내 스택</div><div class="row2"><input id="ezHero" type="number" inputmode="decimal" step="0.1" min="0.1"></div></div>
+    <div class="ez-ctl"><div class="k">라이브</div><div class="row2"><button type="button" class="bt red" data-ez="bust">−</button><input id="ezPlayersIn" aria-label="라이브 인원" type="number" inputmode="numeric" min="2"><button type="button" class="bt" data-ez="p+">+</button></div></div>
+    <div class="ez-ctl"><div class="k">내 등수</div><div class="row2"><input id="ezRank" aria-label="내 등수" type="number" inputmode="numeric" min="1" placeholder="예: 20"></div></div>
+    <div class="ez-ctl"><div class="k">내 스택</div><div class="row2"><input id="ezHero" aria-label="내 스택 BB" type="number" inputmode="decimal" step="0.1" min="0.1"></div></div>
   </div>
   <div class="k" id="ezRankHint" style="margin:4px 2px 0;font-size:12px;color:var(--muted)"></div>
   <div class="k" id="ezHeroChips" style="margin:2px 2px 0;font-size:12px;color:var(--muted)"></div>
-  <div class="ez-ctl" id="ezAvgBox" style="margin-top:6px"><div class="k"><b>평균 스택 BB</b> (알면 입력 · 비우면 자동 계산)</div><div class="row2"><input id="ezAvg" type="number" inputmode="decimal" step="0.1" min="1" placeholder="자동"></div></div>
+  <div class="ez-ctl" id="ezAvgBox" style="margin-top:6px"><div class="k"><b>평균 스택 BB</b> (알면 입력 · 비우면 자동 계산)</div><div class="row2"><input id="ezAvg" aria-label="평균 스택 BB" type="number" inputmode="decimal" step="0.1" min="1" placeholder="자동"></div></div>
   <div class="f2t" id="ezSafe" style="margin-top:8px">안정권 계산 중…</div>
   <h3>테이블 인원</h3>
   <div class="chips" id="ezTsize"></div>
@@ -315,15 +319,15 @@ h1{color:#eef2f8;font-weight:800}header .sub{color:#9aa8c2}
   <div class="seg g3" id="ezScen"></div>
   <div id="ezVilBox" style="margin-top:8px">
     <div class="ez-grid">
-      <div class="ez-ctl" id="ezOpenBox"><div class="k"><b>오픈 크기</b> (BB)</div><div class="row2"><input id="ezOpenIn" type="number" inputmode="decimal" step="0.5" min="1" placeholder="예: 2.5"></div></div>
-      <div class="ez-ctl" id="ezVilBoxIn"><div class="k" id="ezVilLbl2"><b>올인 크기</b> (BB)</div><div class="row2"><input id="ezVilStack" type="number" inputmode="decimal" step="0.1" min="0.1" placeholder="비우면 평균"></div></div>
+      <div class="ez-ctl" id="ezOpenBox"><div class="k"><b>오픈 크기</b> (BB)</div><div class="row2"><input id="ezOpenIn" aria-label="오픈 크기 BB" type="number" inputmode="decimal" step="0.5" min="1" placeholder="예: 2.5"></div></div>
+      <div class="ez-ctl" id="ezVilBoxIn"><div class="k" id="ezVilLbl2"><b>올인 크기</b> (BB)</div><div class="row2"><input id="ezVilStack" aria-label="올인 크기 BB" type="number" inputmode="decimal" step="0.1" min="0.1" placeholder="비우면 평균"></div></div>
     </div>
     <div class="hint" id="ezOpenHint" style="margin-top:6px"></div>
   </div>
   <div id="ezOppBox" style="margin-top:8px;display:none">
     <div class="info" id="ezQvHint" style="margin:0 0 6px"><b>뒤 상대 스택</b> — 올인이 아니라 <b>그냥 가진 칩</b>이에요. 넣으면 내 올인·오픈 차트에 반영돼요.</div>
     <div class="chips" id="ezOppPos"></div>
-    <div class="ez-grid"><div class="ez-ctl"><div class="k"><b>상대 스택</b> (BB · 올인 아님)</div><div class="row2"><input id="ezOppStack" type="number" inputmode="decimal" step="0.1" min="0.1" placeholder="비우면 평균"></div></div></div>
+    <div class="ez-grid"><div class="ez-ctl"><div class="k"><b>상대 스택</b> (BB · 올인 아님)</div><div class="row2"><input id="ezOppStack" aria-label="상대 스택 BB" type="number" inputmode="decimal" step="0.1" min="0.1" placeholder="비우면 평균"></div></div></div>
   </div>
   <h3>내 패 <span class="hint">차트에서 누르기 · 색 = 지금 상황의 정답</span></h3>
   <div class="sizebar" id="ezSizeBar"></div><div class="chart ezchart" id="ezChart"></div>
@@ -360,7 +364,7 @@ h1{color:#eef2f8;font-weight:800}header .sub{color:#9aa8c2}
 <!--칸정리-->
   <div class="noetc">
     <h3>블라인드 레벨 <span id="lvHint" style="display:none"></span></h3>
-    <select id="level"></select>
+    <select id="level" aria-label="블라인드 레벨"></select>
     <h3>게임 시작 시각 <span class="hint" id="startHint" style="display:none"></span></h3>
     <div class="chips" id="startChips"></div>
   </div>
@@ -370,7 +374,7 @@ h1{color:#eef2f8;font-weight:800}header .sub{color:#9aa8c2}
     <label class="f">라이브 인원<div class="num"><input id="players" type="number" inputmode="numeric" min="2" step="1"></div></label>
     <label class="f">내 등수<div class="num"><input id="proRank" type="number" inputmode="numeric" min="1" step="1" placeholder="예: 20"></div><span class="hint" id="proRankHint" style="display:none"></span></label>
     <label class="f">테이블 인원<select id="tsize"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select></label>
-    <label class="f" style="display:none"><input id="avgIn" type="number" inputmode="decimal" min="1" step="0.1" placeholder="자동"></label>
+    <label class="f" style="display:none"><input id="avgIn" aria-label="평균 스택 BB" type="number" inputmode="decimal" min="1" step="0.1" placeholder="자동"></label>
   </div>
   <h3>포지션</h3>
   <div class="chips" id="heroPos"></div>
@@ -768,7 +772,7 @@ function EC(){ try{ st; }catch(e){ return ETC_DEF; } st.etc=Object.assign({},ETC
   if(c.type==="multi"){ const d=Math.min(90,Math.max(1,+c.day2Pct||20)); c.day2=Math.max(+c.itm,Math.ceil((+st.entries||0)*d/100)); }
   return c; }
 // 1인당 앤티 (BB 대비) — 빅앤티는 BB가 혼자 내는 금액 ÷ 테이블 인원으로 환산
-function btyArr(){ if(st.game!=="etc") return null; const c=EC(); if(c.type==="sat"||(c.btyType!=="ko"&&c.btyType!=="pko")) return null; const a=[]; for(let i=0;i<st.tsize;i++){const v=+(st.tbty||[])[i]; a.push(v>0?v*(c.btyType==="pko"?0.75:1):0);} return a.some(x=>x>0)?a:null; }function btySeat(i){ if(st.game!=="etc") return ""; const c=EC(); if(c.type==="sat"||(c.btyType!=="ko"&&c.btyType!=="pko")) return ""; return '<div class="num"><input type="number" inputmode="decimal" step="0.1" min="0" placeholder="바운티(만원)" value="'+((st.tbty||[])[i]??"")+'" data-bty="'+i+'"></div>'; }function btyVal(w){ if(st.game!=="etc") return 0; const c=EC(); if(c.type==="sat"||!c.btyType||c.btyType==="none") return 0; const v=+(c.btyType==="myst"?c.btyOpp:(w==="my"?c.btyMy:c.btyOpp))||0; return v>0?v*(c.btyType==="pko"?0.75:1):0; }/*pko*/function btyForm(c,seg,inp){ const t=c.btyType||"none"; return "<h3>바운티</h3>"+seg("btyType",[["none","없음"],["ko","KO 바운티"],["myst","미스터리"],["pko","PKO(반반)"]])+(t==="none"?"":(t==="myst"?'<div class="grid2">'+inp("btyOpp","미스터리 평균 바운티 (만원)","number",'min="0" step="0.1"')+"</div>":'<div class="grid2">'+inp("btyOpp",(t==="pko"?"상대 머리 바운티 (화면에 보이는 금액, 만원)":"상대 바운티 (이기면 받는 현금, 만원)"),"number",'min="0" step="0.1"')+inp("btyMy",(t==="pko"?"내 머리 바운티 (화면에 보이는 금액, 만원)":"내 바운티 (지면 상대가 받는 현금, 만원)"),"number",'min="0" step="0.1"')+"</div>")+'<div class="hint">내가 상대를 덮고 올인에서 이길 때만 상대 바운티가 가치로 더해져요 (반대도 같음). 레지 마감 후(ICM)에서만 적용돼요. PKO는 머리 위에 보이는 금액을 그대로 넣으세요. 이기면 절반은 현금, 절반은 내 머리에 얹히는 구조라 계산에는 75%만 반영해요 (근사값).</div>'); }/*bty*/function etcAnte(){const c=EC(),bb=Math.max(1,+c.bb||1),t=+c.tsize||9;if(c.anteType==="none")return 0;if(c.anteType==="big")return (+c.ante||bb)/bb/t;return (+c.ante||0)/bb;}
+function btyArr(){ if(st.game!=="etc") return null; const c=EC(); if(c.type==="sat"||(c.btyType!=="ko"&&c.btyType!=="pko")) return null; const a=[]; for(let i=0;i<st.tsize;i++){const v=+(st.tbty||[])[i]; a.push(v>0?v*(c.btyType==="pko"?0.75:1):0);} return a.some(x=>x>0)?a:null; }function btySeat(i){ if(st.game!=="etc") return ""; const c=EC(); if(c.type==="sat"||(c.btyType!=="ko"&&c.btyType!=="pko")) return ""; return '<div class="num"><input type="number" aria-label="바운티(만원)" inputmode="decimal" step="0.1" min="0" placeholder="바운티(만원)" value="'+((st.tbty||[])[i]??"")+'" data-bty="'+i+'"></div>'; }function btyVal(w){ if(st.game!=="etc") return 0; const c=EC(); if(c.type==="sat"||!c.btyType||c.btyType==="none") return 0; const v=+(c.btyType==="myst"?c.btyOpp:(w==="my"?c.btyMy:c.btyOpp))||0; return v>0?v*(c.btyType==="pko"?0.75:1):0; }/*pko*/function btyForm(c,seg,inp){ const t=c.btyType||"none"; return "<h3>바운티</h3>"+seg("btyType",[["none","없음"],["ko","KO 바운티"],["myst","미스터리"],["pko","PKO(반반)"]])+(t==="none"?"":(t==="myst"?'<div class="grid2">'+inp("btyOpp","미스터리 평균 바운티 (만원)","number",'min="0" step="0.1"')+"</div>":'<div class="grid2">'+inp("btyOpp",(t==="pko"?"상대 머리 바운티 (화면에 보이는 금액, 만원)":"상대 바운티 (이기면 받는 현금, 만원)"),"number",'min="0" step="0.1"')+inp("btyMy",(t==="pko"?"내 머리 바운티 (화면에 보이는 금액, 만원)":"내 바운티 (지면 상대가 받는 현금, 만원)"),"number",'min="0" step="0.1"')+"</div>")+'<div class="hint">내가 상대를 덮고 올인에서 이길 때만 상대 바운티가 가치로 더해져요 (반대도 같음). 레지 마감 후(ICM)에서만 적용돼요. PKO는 머리 위에 보이는 금액을 그대로 넣으세요. 이기면 절반은 현금, 절반은 내 머리에 얹히는 구조라 계산에는 75%만 반영해요 (근사값).</div>'); }/*bty*/function etcAnte(){const c=EC(),bb=Math.max(1,+c.bb||1),t=+c.tsize||9;if(c.anteType==="none")return 0;if(c.anteType==="big")return (+c.ante||bb)/bb/t;return (+c.ante||0)/bb;}
 // 상금표 자동 분배(1위 약 20~30%): 총상금·ITM 인원으로 표준 MTT 분배
 function etcAutoPay(n,pool){const a=n<=10?1.25:n<=30?1.1:1.0;const w=[...Array(n)].map((_,i)=>1/Math.pow(i+1,a));const sw=w.reduce((x,y)=>x+y,0);
   return w.map(x=>Math.round(pool*x/sw*10)/10);}
@@ -1113,8 +1117,8 @@ function drawStatic(){
   const P=POSN(), n=st.tsize, sc=SCEN[st.scen];
   if(!document.activeElement||!document.activeElement.dataset||document.activeElement.dataset.behind==null)
     $("behindBox").innerHTML = P.map((p,i)=>i===st.hero
-      ? `<div class="seat" style="border-color:var(--accent)"><div class="pn">${p} · 나</div><div class="num"><input type="number" value="${st.heroStack}" disabled></div></div>`
-      : `<div class="seat"><div class="pn">${p}${i>st.hero?" · 뒤":""}</div><div class="num"><input type="number" inputmode="decimal" step="0.1" min="0.1" placeholder="평균 ${r1(avgBB())}" value="${st.tbl[i]??""}" data-behind="${i}"></div>${btySeat(i)}</div>`).join("");
+      ? `<div class="seat" style="border-color:var(--accent)"><div class="pn">${p} · 나</div><div class="num"><input type="number" aria-label="${p} 내 스택 BB" value="${st.heroStack}" disabled></div></div>`
+      : `<div class="seat"><div class="pn">${p}${i>st.hero?" · 뒤":""}</div><div class="num"><input type="number" aria-label="${p} 스택 BB" inputmode="decimal" step="0.1" min="0.1" placeholder="평균 ${r1(avgBB())}" value="${st.tbl[i]??""}" data-behind="${i}"></div>${btySeat(i)}</div>`).join("");
   $("heroPos").innerHTML=P.map((p,i)=>`<button type="button" class="chip hero ${i===st.hero?"on":""}" data-hp="${i}">${p}</button>`).join("");
   $("qvPos").innerHTML=st.hero<1?`<span class="hint">${P[st.hero]}는 첫 자리라 앞에서 올인할 사람이 없어요.</span>`:
      P.map((p,i)=>{const ok=i<st.hero&&i<=n-2;return ok?`<button type="button" class="chip vil ${i===st.qvil?"on":""}" data-qv="${i}">${p}</button>`:"";}).join("");
@@ -1127,7 +1131,7 @@ function drawStatic(){
   $("seatsBox").innerHTML=P.map((p,i)=>{
     const fixed=i===st.hero?"나":(i===st.vil?"빌런":"");
     const v=i===st.hero?st.heroStack:(i===st.vil?st.vilStack:(st.others[i]??r1(avg)));
-    return `<div class="seat"><div class="pn">${p}${fixed?" · "+fixed:""}</div><div class="num"><input type="number" inputmode="decimal" step="0.1" min="0.5" value="${v}" data-seat="${i}" ${fixed?"disabled":""}></div></div>`;}).join("");
+    return `<div class="seat"><div class="pn">${p}${fixed?" · "+fixed:""}</div><div class="num"><input type="number" aria-label="${p} 스택 BB" inputmode="decimal" step="0.1" min="0.5" value="${v}" data-seat="${i}" ${fixed?"disabled":""}></div></div>`;}).join("");
   const g=GAMES[st.game];
   const lines=g.bubbles.map(b=>st.players>b.n?`${b.label}까지 ${st.players-b.n}명`:`${b.label} 확정권`);
   const warn = (avg>400||avg<2) ? `<br>평균 ${r1(avg)}BB — 전체 인원·현재 인원·레벨을 확인해 주세요.` : "";
@@ -1328,7 +1332,7 @@ function szBar(k){return [["1","작은 차트 (한 화면)"],["0","큰 차트"]]
 function ezAllMode(v){st.ezAllOff=(v===1);try{save();}catch(e){}try{szApply();}catch(e){}try{schedule();}catch(e){}}
 function ezAllVil(i){st.qvil=i;try{save();}catch(e){}try{schedule();}catch(e){}}
 function ezAllVS(v){st.qvStack=v;try{save();}catch(e){}try{schedule();}catch(e){}}
-function ezAllInit(){var sc=document.getElementById("ezScen");if(!sc||document.getElementById("ezAll"))return;var h=sc.previousElementSibling;if(h&&h.tagName==="H3")h.classList.add("ezallhide");var z=document.getElementById("ezSizeBar");if(z&&z.previousElementSibling&&z.previousElementSibling.tagName==="H3")z.previousElementSibling.classList.add("ezallhide");var m=document.createElement("div");m.id="ezModeBar";m.className="sizebar";var a=document.createElement("div");a.id="ezAll";a.innerHTML='<div class="sizebar" id="ezAllSz"></div><div id="ezAllVil"></div><div class="ez-grid" id="ezAllVSBox"><div class="ez-ctl"><div class="k"><b>앞사람 스택</b> (BB · 비우면 평균)</div><div class="row2"><input id="ezAllVS" type="number" inputmode="decimal" step="0.1" min="0.1" placeholder="비우면 평균" oninput="ezAllVS(this.value)"></div></div></div><div id="ezAllCharts"></div>';var ref=h||sc;ref.parentNode.insertBefore(m,ref);ref.parentNode.insertBefore(a,ref);var vs=document.getElementById("ezAllVS");if(vs)vs.value=st.qvStack||"";}
+function ezAllInit(){var sc=document.getElementById("ezScen");if(!sc||document.getElementById("ezAll"))return;var h=sc.previousElementSibling;if(h&&h.tagName==="H3")h.classList.add("ezallhide");var z=document.getElementById("ezSizeBar");if(z&&z.previousElementSibling&&z.previousElementSibling.tagName==="H3")z.previousElementSibling.classList.add("ezallhide");var m=document.createElement("div");m.id="ezModeBar";m.className="sizebar";var a=document.createElement("div");a.id="ezAll";a.innerHTML='<div class="sizebar" id="ezAllSz"></div><div id="ezAllVil"></div><div class="ez-grid" id="ezAllVSBox"><div class="ez-ctl"><div class="k"><b>앞사람 스택</b> (BB · 비우면 평균)</div><div class="row2"><input id="ezAllVS" aria-label="앞사람 스택 BB" type="number" inputmode="decimal" step="0.1" min="0.1" placeholder="비우면 평균" oninput="ezAllVS(this.value)"></div></div></div><div id="ezAllCharts"></div>';var ref=h||sc;ref.parentNode.insertBefore(m,ref);ref.parentNode.insertBefore(a,ref);var vs=document.getElementById("ezAllVS");if(vs)vs.value=st.qvStack||"";}
 function ezAllBars(){var m=document.getElementById("ezModeBar");if(m)m.innerHTML='<button type="button" class="szb'+(st.ezAllOff?'':' on')+'" onclick="ezAllMode(0)">한눈에 보기</button><button type="button" class="szb'+(st.ezAllOff?' on':'')+'" onclick="ezAllMode(1)">상황별 보기</button>';}
 function ezPlaceCharts(c){try{var r=document.getElementById("ezRight"),a=document.getElementById("ezAll");if(!c||!r||!a)return;var w=window.matchMedia("(min-width:900px) and (min-height:480px)").matches;if(w){if(c.parentNode!==r)r.insertBefore(c,r.firstChild);}else if(c.parentNode!==a)a.appendChild(c);if(!window.__ezPlR){window.__ezPlR=1;window.addEventListener("resize",function(){try{ezPlaceCharts(document.getElementById("ezAllCharts"));}catch(e){}});}}catch(e){}}
 function drawEzAll(){
@@ -2204,7 +2208,7 @@ setInterval(()=>{
   o.innerHTML='<div style="max-width:340px;width:100%;text-align:center;background:var(--du-s1);border:1px solid var(--du-line);border-radius:16px;padding:22px 18px">'
    +'<div><svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="#6ea8fe" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:0 auto" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg></div><div style="font-weight:900;font-size:18px;margin:6px 0">'+jo(NAME,'은','는')+' 회원 전용이에요</div>'
    +'<div style="font-size:13.5px;color:var(--du-t2);line-height:1.6;margin-bottom:10px">'+DESC+'<br>뚝섬 회원은 무료예요. 로그인하면 바로 열려요.</div>'
-   +'<button id="lkL" style="'+b+';background:#2457c5">로그인 · 회원가입 하러 가기</button>'
+   +'<button id="lkL" style="'+b+';background:var(--du-gold,#e8bc52);color:var(--du-gink,#12151b)">로그인 · 회원가입 하러 가기</button>'
    +'<button id="lkH" style="'+b+';background:var(--du-s3);color:var(--du-t1)">← 홈으로</button></div>';
   document.body.appendChild(o);document.documentElement.style.overflow='hidden';
   document.getElementById('lkL').onclick=function(){goTop(hub('#me'));};
@@ -2369,7 +2373,7 @@ onmessage=e=>{const m=e.data;
     const head='<div style="font-weight:800;font-size:16px">MTT 올인 차트</div><div class="hint" style="margin:2px 0 6px"><b>모두 같은 스택</b>으로 보는 MTT 표예요. 레지마감 전은 바로, 레지마감 후·ITM 후는 넣은 인원으로 그 자리에서 계산해요. 스택이 섞인 실제 상황은 이지·세부 모드에서 계산하세요.</div>';
     const st=sit(), n=st.n, pos=SAT.POS[n], hu=n===2;
     if(hu) S.ante="bb"; else if(VIEW_HU[S.view]) S.view="push";   /*mtthu*/
-    const inp=(k,ph)=>'<input type="number" inputmode="numeric" min="1" data-mttin="'+k+'" value="'+esc(S[k])+'" placeholder="'+ph+'" style="width:76px;font-size:16px;font-weight:700;text-align:center">';
+    const inp=(k,ph)=>'<input type="number" inputmode="numeric" min="1" data-mttin="'+k+'" aria-label="'+(k==="L"?"남은 인원":"입상 인원")+'" value="'+esc(S[k])+'" placeholder="'+ph+'" style="width:76px;font-size:16px;font-weight:700;text-align:center">';
     let rows='<div class="mrow"><span class="mlab">단계</span>'+seg("stage",Object.entries(STAGE),S.stage)+'</div>';
     if(S.stage!=="pre"&&+S.n===2) rows+='<div class="hint" style="margin:2px 0 4px">→ 2명(헤즈업)은 상금 차이가 칩에 정비례해 단계와 상관없이 칩 기준 표 하나예요.</div>';
     else if(S.stage!=="pre"){
@@ -2380,7 +2384,7 @@ onmessage=e=>{const m=e.data;
     rows+='<div class="mrow"><span class="mlab">내 테이블</span>'+seg("n",NS.map(x=>[x,x+"명"]),st.auto?"":S.n)+'</div>';
     if(st.auto) rows+='<div class="hint" style="margin:-2px 0 4px">남은 인원이 '+n+'명이라 한 테이블 '+n+'명으로 계산해요.</div>';
     rows+='<div class="mrow"><span class="mlab">앤티</span>'+(hu?seg("ante",[["bb",ANTE.bb]],"bb")+'<span class="hint" style="margin-left:6px">2명은 BB 앤티만</span>':seg("ante",Object.entries(ANTE),S.ante))+'</div>';
-    rows+='<div class="mrow"><span class="mlab">스택</span><input type="number" id="mttStN" inputmode="numeric" min="5" max="25" step="1" value="'+S.st+'" style="width:58px;font-size:16px;font-weight:800;text-align:center">BB<input type="range" id="mttSt" min="5" max="25" step="1" value="'+S.st+'"></div>';   /*mttstn*/
+    rows+='<div class="mrow"><span class="mlab">스택</span><input type="number" id="mttStN" aria-label="스택 BB" inputmode="numeric" min="5" max="25" step="1" value="'+S.st+'" style="width:58px;font-size:16px;font-weight:800;text-align:center">BB<input type="range" id="mttSt" aria-label="스택 BB 슬라이더" min="5" max="25" step="1" value="'+S.st+'"></div>';   /*mttstn*/
     rows+='<div class="mrow"><span class="mlab">상황</span>'+seg("view",Object.entries(hu?Object.assign({},VIEW,VIEW_HU):VIEW),S.view)+'</div>';
     const re=S.view==="re"||S.view==="oc", lim=S.view==="lp"||S.view==="lc";
     // 자리 고르기
