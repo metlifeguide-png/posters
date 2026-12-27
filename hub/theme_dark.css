@@ -197,3 +197,6 @@ html, body, * {
 /* 12/18 단독 페이지(/c/·해외 일정·핸드복기) 맨 위 허브로 돌아가는 줄 — 허브 안 iframe 에서는 안 나옴 */
 .tsk-mini{display:flex;align-items:center;min-height:40px;padding:0 14px;background:#131418;border-bottom:1px solid var(--du-line);font-size:13.5px;font-weight:700}
 .tsk-mini a{color:var(--du-t1);text-decoration:none;padding:8px 0}.tsk-mini a:hover{color:var(--du-gold2)}
+
+/* 12/28 [홈UI] P2: 움직임 줄이기 설정한 사용자는 애니메이션·전환 최소화 (독립 페이지 공통) */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
