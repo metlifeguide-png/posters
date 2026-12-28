@@ -138,6 +138,15 @@ h1{color:#eef2f8;font-size:22px;font-weight:800}.lead{color:#9aa8c2}
 button[style*="var(--cR"],button[style*="var(--cL"]{color:#17120a!important;text-shadow:none!important}
 .legend i,.hand .row i{box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
 @media(max-width:520px){.grid{gap:1px}.cell{border-radius:2px}.cell span{font-size:10px;left:2px;top:1px;letter-spacing:-.5px}}
+/* 12/28 모바일 P0-7: 자리 카드 액션 버튼 18px → 40px(3열·칸 사이 3px) · 13×13 칸은 minmax(0,1fr)로 가로 넘침 0 고정 + 글자 그림자 줄여 선명하게 */
+@media(max-width:520px){
+  .seats{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  .seat{padding:6px 5px 5px}
+  .seat .a{display:flex;align-items:center;flex-wrap:wrap;column-gap:.25em;min-height:40px;padding:4px 6px;font-size:13px;line-height:1.2;overflow-wrap:anywhere}
+  .seat .a+.a{margin-top:3px}
+  .grid{grid-template-columns:repeat(13,minmax(0,1fr))}
+  .cell span{font-size:10.5px;letter-spacing:-.4px;text-shadow:0 0 1px rgba(0,0,0,.55);-webkit-font-smoothing:antialiased}
+}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="/hub/theme_dark.css">
