@@ -96,3 +96,7 @@ article,.nav a,.list a,.more,details{color:var(--ink)}
 .hero{background:#16181f;border:1px solid #282c36}
 a{color:#e8be5a}
 details{background:var(--tip)}
+/* 12/28 [홈UI] P1-9: 한글 단어 중간 줄바꿈 방지 · 표 스크롤이 화면 폭을 넘지 않게 · 모바일 누르는 곳 44px */
+body{word-break:keep-all;overflow-wrap:break-word}
+.tbl{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:759px){.top a,.stats a{min-height:44px;display:inline-flex;align-items:center}}
