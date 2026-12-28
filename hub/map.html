@@ -82,6 +82,12 @@ body{color:var(--chalk);background:radial-gradient(90% 520px at 50% -80px,rgba(8
 .card .tg.sc{color:#dbe3f0;background:#2a3a5c;border:1px solid rgba(255,255,255,.16);font-weight:700}
 .nolb2 .leaflet-tooltip.lb2{display:none}
 .leaflet-tooltip.lb2{color:#475569;border-color:#cbd5e1}
+/* 12/28 P1-6 모바일 터치 크기: 검색칸·내 근처·지도만 44px/16px(iOS 확대 방지) · 지도 +/- 40px */
+@media(max-width:759px){
+  .bar input{min-height:44px;font-size:16px}
+  .bar button{min-height:44px;font-size:16px;padding:0 10px}
+  .leaflet-bar.leaflet-control-zoom a,.leaflet-touch .leaflet-bar.leaflet-control-zoom a{width:40px;height:40px;line-height:40px}
+}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="/hub/theme_dark.css">
@@ -91,7 +97,7 @@ body{color:var(--chalk);background:radial-gradient(90% 520px at 50% -80px,rgba(8
 <div class="wrap">
   <div class="top">
   <div class="h"><h2>홀덤지도</h2><span class="m" id="cnt"></span></div>
-  <div class="bar"><input id="q" type="search" placeholder="매장 · 지역으로 찾기 (예: 강남, 뉴스톤)" autocomplete="off"><button type="button" id="me">내 근처</button><button type="button" id="full">지도만</button></div>
+  <div class="bar"><input id="q" type="search" placeholder="매장·지역 검색 (예: 강남)" autocomplete="off"><button type="button" id="me">내 근처</button><button type="button" id="full">지도만</button></div>
   <div id="map"></div>
   <button type="button" id="fx">✕ 목록 보기</button>
   </div>
