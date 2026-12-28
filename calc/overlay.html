@@ -154,10 +154,11 @@ async function ovlSnapRun(inp){const file=inp.files&&inp.files[0];inp.value='';i
     if(j&&j.err){alert(j.err)}else{const t=ovlSnapFill(j),m2=document.getElementById('ovl-snapm');if(m2){m2.style.whiteSpace='pre-line';m2.textContent=t}}
   }catch(e){alert('스샷 읽기 실패: 잠시 뒤 다시 해 주세요')}
   const b2=document.getElementById('ovl-snapb');if(b2)b2.textContent=T0}
-function ovlFeeInp(){return '<div><label>그중 수수료 (바인 대비)</label><div style="display:flex;align-items:center;gap:6px"><input class="q" type="number" inputmode="decimal" id="ovl-fee" placeholder="예: 10 · 모르면 비워두기" value="'+OVL.fee+'" oninput="ovlRun()" style="flex:1;min-width:0"><b style="font-size:15px;color:#555">%</b></div></div>'}
+function ovlFeeInp(){return '<div><label>그중 수수료 (바인 대비)</label><div style="display:flex;align-items:center;gap:6px"><input class="q" type="number" inputmode="decimal" id="ovl-fee" placeholder="예: 10 (선택)" value="'+OVL.fee+'" oninput="ovlRun()" style="flex:1;min-width:0"><b style="font-size:15px;color:#555">%</b></div></div>'}
 function ovlPage(){setTimeout(ovlRun,0);
  const inp=(k,lab,ph)=>'<div><label>'+lab+'</label><input class="q" type="number" inputmode="decimal" id="ovl-'+k+'" placeholder="'+ph+'" value="'+OVL[k]+'" oninput="ovlRun()"></div>';
  return head('오버레이 계산기','보장 상금보다 모인 돈이 적으면, 그 차이가 오버레이예요')
+  +'<style>@media(max-width:520px){[id^="ovl-"].q{min-height:44px;font-size:16px!important}#ovl-snapb{min-height:44px;font-size:16px!important}}</style>'   // 12/28 모바일 P1-7: 입력칸·버튼 44px·16px
   +'<div class="card"><div class="g2">'+inp('buy','바인 금액 (참가비)','예: 11')+ovlFeeInp()+'</div>'
   +'<div class="g2" style="margin-top:8px">'+inp('gtd','보장 상금 (GTD)','예: 500')+inp('ent','지금까지 엔트리 수','예: 40')+'</div>'
   +'<label style="display:flex;gap:8px;align-items:center;min-height:44px;margin-top:4px;font-size:13px;cursor:pointer"><input type="checkbox" id="ovl-me" style="width:22px;height:22px;flex:none" onchange="ovlRun()"'+(OVL.me?' checked':'')+'> 나도 지금 바인해서 들어가는 걸로 계산</label>'
