@@ -271,6 +271,8 @@ h1{color:#eef2f8;font-weight:800}header .sub{color:#9aa8c2}
 :root{--cell:#1f2228;--dim:#17191e}
 .c,.c.dim{color:#d6d9df}
 #mttTab .c.o{color:#12151b}
+/* 12/28 [홈UI] P1-8: 모바일 누르는 곳 44px (모드 탭·선택 칸·칩·스텝퍼 −/+·주요 버튼 · 차트 칸 .c 는 그대로) */
+@media(max-width:759px){.modebar button,.opt,.chip,.bt{min-height:44px}#easy .ez-row3 .ez-ctl .row2>.bt,#ezEntD .ez-ctl .row2>.bt,#easy .ez-row3 .ez-ctl .row2>input,#ezEntD .ez-ctl .row2>input{min-height:44px!important}}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="/hub/theme_dark.css">
@@ -2204,10 +2206,10 @@ setInterval(()=>{
   if(tok()){if(o){o.remove();document.documentElement.style.overflow='';}return;}
   if(o||!document.body)return;
   o=document.createElement('div');o.id='lockMem';
-  o.style.cssText='position:fixed;inset:0;z-index:99990;background:#0b1426;display:flex;align-items:center;justify-content:center;padding:20px;font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--du-t1)';
-  var b='display:block;width:100%;border:0;border-radius:11px;padding:12px;font-size:15px;font-weight:800;cursor:pointer;margin-top:8px;color:#fff';
-  o.innerHTML='<div style="max-width:340px;width:100%;text-align:center;background:var(--du-s1);border:1px solid var(--du-line);border-radius:16px;padding:22px 18px">'
-   +'<div><svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="#6ea8fe" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:0 auto" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg></div><div style="font-weight:900;font-size:18px;margin:6px 0">'+jo(NAME,'은','는')+' 회원 전용이에요</div>'
+  o.style.cssText='position:fixed;inset:0;z-index:99990;background:#0B0D13;display:flex;align-items:center;justify-content:center;padding:20px;font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--du-t1,#eef0f4)';
+  var b='display:block;width:100%;min-height:44px;border:0;border-radius:11px;padding:12px;font-size:15px;font-weight:800;cursor:pointer;margin-top:8px;color:#fff';
+  o.innerHTML='<div style="max-width:340px;width:100%;text-align:center;background:var(--du-s1,#16181f);border:1px solid var(--du-line,#282c36);border-radius:16px;padding:22px 18px">'
+   +'<div><svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="#e8be5a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:0 auto" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg></div><div style="font-weight:900;font-size:18px;margin:6px 0">'+jo(NAME,'은','는')+' 회원 전용이에요</div>'
    +'<div style="font-size:13.5px;color:var(--du-t2);line-height:1.6;margin-bottom:10px">'+DESC+'<br>뚝섬 회원은 무료예요. 로그인하면 바로 열려요.</div>'
    +'<button id="lkL" style="'+b+';background:var(--du-gold,#e8bc52);color:var(--du-gink,#12151b)">로그인 · 회원가입 하러 가기</button>'
    +'<button id="lkH" style="'+b+';background:var(--du-s3);color:var(--du-t1)">← 홈으로</button></div>';
