@@ -101,18 +101,18 @@ function eqxRow(k){const a=EQX.g[k],on=EQX.act===k;let s='';
  return '<div onclick="eqxAct(\''+k+'\')" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px;margin:6px 0;border-radius:10px;border:2px solid '+(on?'#2563eb':'#ddd')+';background:'+(on?'rgba(37,99,235,.08)':'transparent')+';cursor:pointer"><b style="min-width:54px;font-size:13px">'+eqxLabel(k)+'</b><span>'+s+'</span>'+(k.charAt(0)==='o'&&!a.length?'<span style="font-size:11px;color:#888">비우면 랜덤 핸드</span>':'')+'</div>'}
 function eqxPicker(){const u=eqxUsed();let h='<div style="margin-top:8px">';
  for(let si=0;si<4;si++){const s=EQXS[si],red=s==='h'||s==='d';
-  h+='<div style="display:grid;grid-template-columns:repeat(13,1fr);gap:2px;margin-bottom:2px">';
+  h+='<div class="eqx-pk" style="display:grid;grid-template-columns:repeat(13,1fr);gap:2px;margin-bottom:2px">';
   for(let r=12;r>=0;r--){const c=r*4+si,used=u.has(c);
-   h+='<button type="button" '+(used?'disabled ':'')+'onclick="eqxPick('+c+')" style="padding:7px 0;border-radius:6px;border:1px solid #ccc;background:#fff;font-size:12px;font-weight:700;line-height:1.15;cursor:pointer;color:'+(red?'#d33':'#222')+';opacity:'+(used?'.25':'1')+'">'+(EQXR[r]==='T'?'10':EQXR[r])+'<br>'+EQXSY[s]+'</button>'}
+   h+='<button type="button" class="eqx-cb" '+(used?'disabled ':'')+'onclick="eqxPick('+c+')" style="padding:7px 0;border-radius:6px;border:1px solid #ccc;background:#fff;font-size:12px;font-weight:700;line-height:1.15;cursor:pointer;color:'+(red?'#d33':'#222')+';opacity:'+(used?'.25':'1')+'">'+(EQXR[r]==='T'?'10':EQXR[r])+'<br>'+EQXSY[s]+'</button>'}
   h+='</div>'}
  return h+'</div>'}
-function eqxSel(){   // (12/01 QA) 상대 인원 1~5·전부 지우기 버튼을 누르기 쉽게 36px 이상 (카드 고르는 13칸은 폭이 모자라 높이 44px 그대로)
+function eqxSel(){   // (12/28 모바일 P0-6) 상대 인원 1~5·전부 지우기 버튼 44px · 카드 고르는 칸은 520px 이하에서 7열(eqxPage 안 style)
  let h='<div style="font-size:13px;margin-bottom:4px">상대 인원 ';
- for(let n=1;n<=5;n++)h+='<button type="button" onclick="eqxSetN('+n+')" style="margin-right:4px;min-width:40px;min-height:36px;padding:4px 11px;border-radius:8px;border:1px solid #2563eb;font-size:13px;font-weight:700;cursor:pointer;'+(EQX.n===n?'background:#2563eb;color:#fff':'background:#fff;color:#2563eb')+'">'+n+'</button>';
+ for(let n=1;n<=5;n++)h+='<button type="button" onclick="eqxSetN('+n+')" style="margin-right:4px;min-width:44px;min-height:44px;padding:4px 11px;border-radius:8px;border:1px solid #2563eb;font-size:13px;font-weight:700;cursor:pointer;'+(EQX.n===n?'background:#2563eb;color:#fff':'background:#fff;color:#2563eb')+'">'+n+'</button>';
  h+='</div>'+eqxRow('h')+eqxRow('b');
  for(let i=0;i<EQX.n;i++)h+=eqxRow('o'+i);
  h+='<div style="font-size:12px;color:#888;margin:4px 0">칸을 누른 뒤 아래에서 카드를 고르세요 · 고른 카드를 누르면 빠져요</div>'+eqxPicker();
- h+='<div style="margin-top:8px"><button type="button" onclick="eqxClear()" style="min-height:40px;padding:6px 14px;border-radius:8px;border:1px solid #c33;background:#fff;color:#c33;font-weight:700;font-size:13px;cursor:pointer">전부 지우기</button></div>';
+ h+='<div style="margin-top:8px"><button type="button" onclick="eqxClear()" style="min-height:44px;padding:6px 14px;border-radius:8px;border:1px solid #c33;background:#fff;color:#c33;font-weight:700;font-size:13px;cursor:pointer">전부 지우기</button></div>';
  return h}
 function eqxResHTML(){const r=EQX.r;if(!r)return '';
  if(r.msg)return '<div style="color:#888;font-size:13px;padding:4px 0">'+r.msg+'</div>';
@@ -144,6 +144,7 @@ function eqxSetN(n){EQX.n=n;for(let i=n;i<5;i++)EQX.g['o'+i]=[];if(/^o\d$/.test(
 function eqxClear(){for(const k in EQX.g)EQX.g[k]=[];EQX.act='h';eqxDraw()}
 function eqxPage(){EQX.r=eqxCalc();setTimeout(eqxPo,0);
  return head('에퀴티 계산기','카드를 눌러 고르면 바로 승률 계산')
+  +'<style>@media(max-width:520px){.eqx-pk{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:4px!important;margin-bottom:6px!important}.eqx-cb{min-height:44px;font-size:14px!important}#eqx-snapb{min-height:44px;font-size:16px!important}}</style>'
   +eqxSnapBar()+'<div class="card"><div id="eqx-sel">'+eqxSel()+'</div></div>'
   +'<div class="card"><div id="eqx-res">'+eqxResHTML()+'</div></div>'
   +'<div class="card"><div class="t" style="margin-bottom:6px">콜 수익 (선택)</div><div class="g2"><div><label>지금 팟 (상대 베팅 포함)</label><input class="q" type="number" inputmode="decimal" id="eqx-pot" placeholder="예: 12" oninput="eqxPo()"></div><div><label>콜할 금액</label><input class="q" type="number" inputmode="decimal" id="eqx-call" placeholder="예: 6" oninput="eqxPo()"></div></div><div id="eqx-poout" style="margin-top:8px"></div></div>'
