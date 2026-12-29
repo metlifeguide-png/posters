@@ -70,8 +70,10 @@ summary,.learn .h,.sec.key h2{color:var(--du-gold)}
 .page article .sec.why{border-left-color:#6ea8fe}
 .page article .sec.tip{border-left-style:dashed}
 .page article strong{background:linear-gradient(transparent 86%,rgba(232,188,82,.55) 86%);color:#fff}
+@media(max-width:759px){.rb .in{height:auto;min-height:46px;padding:2px 8px}.rb button{min-width:44px;min-height:44px}}
 </style>
 <link rel="stylesheet" href="/hub/theme_dark.css">
+<script>/* 12/18: 허브 밖에서 단독으로 열렸을 때만(iframe 아님) 맨 위에 허브로 돌아가는 작은 줄 */if(window.top===window.self)document.addEventListener('DOMContentLoaded',function(){var d=document.createElement('nav');d.className='tsk-mini';d.setAttribute('aria-label','뚝섬 홈으로');d.innerHTML='<a href="/hub/">← 뚝섬유원지 홈</a>';document.body.insertBefore(d,document.body.firstChild);});</script>
 </head>
 <body>
 <div class="rb"><div class="in" id="bar"></div><div class="prog"><i id="prog"></i></div></div>

@@ -11,7 +11,7 @@ a{color:var(--felt2)}
 .top a{color:#fff;text-decoration:none;opacity:.9}.top a:hover{opacity:1}
 .top .brand{font-weight:700;letter-spacing:-.2px}.top .sp{flex:1}
 .wrap{max-width:780px;margin:0 auto;padding:20px 16px 60px}
-.badge{display:inline-block;font-size:12.5px;font-weight:700;padding:2px 10px;border-radius:999px;color:#fff;vertical-align:middle}
+.badge{display:inline-block;font-size:12.5px;font-weight:700;padding:2px 10px;border-radius:999px;color:#fff;vertical-align:middle;white-space:nowrap;flex:none}
 .badge.w{background:var(--w)}.badge.b{background:var(--b)}.badge.i{background:var(--i)}.badge.a{background:var(--a)}.badge.e{background:var(--e)}.badge.p{background:var(--p)}.badge.r{background:var(--r)}.badge.m{background:var(--m)}
 .chip{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--sub);vertical-align:middle}
 .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 4px}
@@ -100,3 +100,5 @@ details{background:var(--tip)}
 body{word-break:keep-all;overflow-wrap:break-word}
 .tbl{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 @media(max-width:759px){.top a,.stats a{min-height:44px;display:inline-flex;align-items:center}}
+.tsk-mini{background:#0e0f12;border-bottom:1px solid rgba(255,255,255,.12);padding:6px 16px}
+.tsk-mini a{color:#f5f8fc;font-weight:700;font-size:14px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
