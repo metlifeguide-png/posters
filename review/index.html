@@ -528,7 +528,7 @@ render();
 // 👤 뚝섬 회원 로그인(홈 오른쪽 위에서 한 로그인)을 같이 씀 · 닉네임은 회원 카톡 닉네임으로 고정 (서버 members.py)
 const MTOK=(()=>{try{return localStorage.getItem("mtok")||"";}catch(e){return "";}})(),MNICK=(()=>{try{return localStorage.getItem("mnick")||"";}catch(e){return "";}})();
 (function(){const n=$("nick");if(!n)return;
-  if(MTOK&&MNICK){S.nick=MNICK;n.value=MNICK;n.readOnly=true;n.style.background="#eef2f7";try{render();}catch(e){}}
+  if(MTOK&&MNICK){S.nick=MNICK;n.value=MNICK;n.readOnly=true;n.style.opacity=".75";try{render();}catch(e){}}
   else n.insertAdjacentHTML("afterend",'<div class="warn" style="margin-top:6px">리뷰를 올리려면 로그인이 필요해요 · <a href="../hub/" target="_top">뚝섬 홈</a> 오른쪽 위에서 로그인한 뒤 이 화면을 다시 열어주세요 (쓴 내용은 저장돼 있어요)</div>');})();
 </script>
 <script>/*lockmem*/(function(){
@@ -550,7 +550,7 @@ const MTOK=(()=>{try{return localStorage.getItem("mtok")||"";}catch(e){return ""
    +'<button id="lkL" style="'+b+';background:#e8be5a;color:#141518">로그인 · 회원가입 하러 가기</button>'
    +'<button id="lkH" style="'+b+';background:#23262f;color:#eef0f4">← 홈으로</button></div>';
   document.body.appendChild(o);document.documentElement.style.overflow='hidden';
-  document.getElementById('lkL').onclick=function(){goTop(hub('#me'));};
+  document.getElementById('lkL').onclick=function(){try{var t=window.top;if(t!==window.self&&typeof t.memOpen==='function'){t.memOpen('login');return;}}catch(e){}goTop(hub('&login=1#me'));};   // (12/29) aof.html 과 같게: 허브 안이면 허브 로그인 창 바로 · 단독 창이면 홈 로그인 창으로
   document.getElementById('lkH').onclick=home;}
  draw();setInterval(draw,1000);window.addEventListener('storage',draw);window.addEventListener('pageshow',draw);
 })();</script>
