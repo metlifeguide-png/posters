@@ -136,6 +136,7 @@ body:not(.ispet) .btn.tight{padding-left:4px;padding-right:4px}
 .tile .n{margin-top:2px;min-height:2.5em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ui{display:block;width:1.3em;height:1.3em;flex:none;margin:0 auto;color:var(--ic,#9aa8c2)}
 @media(min-width:760px) and (max-height:900px){.top a,.top button{min-width:76px}.top #backBtn{background:rgba(255,255,255,.12)}}
+@media(max-width:480px){.tabs.gcat{flex-wrap:wrap;overflow-x:visible;max-width:100%}input.q{font-size:16px;min-height:44px}.top a,.top button{height:auto;min-height:44px}}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 </head>
@@ -1149,8 +1150,8 @@ function adHit(a,t){if(!a||!a.id||!API)return;if(t==='v'){if(AD_SEEN[a.id])retur
 function adPick(slot){if(slot in AD_PICK)return AD_PICK[slot];const L=ADS.filter(a=>a.slot===slot);if(!L.length)return AD_PICK[slot]=null;
  let s=L.reduce((t,a)=>t+(a.weight||1),0)*Math.random();for(const a of L){s-=(a.weight||1);if(s<0)return AD_PICK[slot]=a;}return AD_PICK[slot]=L[0];}
 function adBanner(){const a=adPick('list');if(!a)return '';setTimeout(()=>adHit(a,'v'),0);const bg=a.bg||'#14233a';
- if(a.img)return `<button type="button" onclick="adGo(${a.id})" aria-label="${esc(a.title)}" style="display:block;width:100%;padding:0;border:0;border-radius:14px;overflow:hidden;margin-bottom:10px;background:${bg};cursor:pointer"><img src="${adImg(a.img)}" alt="${esc(a.title)}" style="display:block;margin:0 auto;max-width:100%;width:auto;height:auto;max-height:170px" onerror="this.onerror=null;this.src=API+'/api/ads/img/${a.img}.jpg'"></button>`;
- return `<button type="button" onclick="adGo(${a.id})" style="display:block;width:100%;text-align:left;border:0;border-radius:14px;padding:13px 15px;margin-bottom:10px;background:${bg};color:#fff;cursor:pointer;font-family:inherit"><span style="display:inline-block;font-size:10.5px;font-weight:800;background:#e8c46a;color:#3a2c06;border-radius:5px;padding:1px 6px;margin-bottom:5px">${a.go==='menu'?'안내':'광고'}</span><div style="font-size:16.5px;font-weight:900;line-height:1.3">${esc(a.title)}</div>${a.sub?`<div style="font-size:13px;font-weight:700;color:#e8c46a;margin-top:3px">${esc(a.sub)}</div>`:''}</button>`;}
+ if(a.img)return `<button type="button" onclick="adGo(${a.id})" aria-label="${esc(abarLb(a))}" style="display:block;width:100%;padding:0;border:0;border-radius:14px;overflow:hidden;margin-bottom:10px;background:${bg};cursor:pointer"><img src="${adImg(a.img)}" alt="${esc(a.title)}" style="display:block;margin:0 auto;max-width:100%;width:auto;height:auto;max-height:170px" onerror="this.onerror=null;this.src=API+'/api/ads/img/${a.img}.jpg'"></button>`;
+ return `<button type="button" onclick="adGo(${a.id})" aria-label="${esc(abarLb(a))}" style="display:block;width:100%;text-align:left;border:0;border-radius:14px;padding:13px 15px;margin-bottom:10px;background:${bg};color:#fff;cursor:pointer;font-family:inherit"><span style="display:inline-block;font-size:10.5px;font-weight:800;background:#e8c46a;color:#3a2c06;border-radius:5px;padding:1px 6px;margin-bottom:5px">${a.go==='menu'?'안내':'광고'}</span><div style="font-size:16.5px;font-weight:900;line-height:1.3">${esc(a.title)}</div>${a.sub?`<div style="font-size:13px;font-weight:700;color:#e8c46a;margin-top:3px">${esc(a.sub)}</div>`:''}</button>`;}
 function adGo(id){const a=ADS.find(x=>x.id===id);if(!a)return;adHit(a,'c');if(!a.id){try{gvisit('광고·'+a.val);}catch(e){}}
  if(a.go==='url'){window.open(a.val,'_blank','noopener');return;}
  if(a.go==='poster'){adPoster(a);return;}
@@ -1187,6 +1188,9 @@ function abarHide(why,on){if(on)ABAR.hide[why]=1;else delete ABAR.hide[why];abar
 function abarHit(a,t){if(!a||!a.id||!ABAR.api)return;if(t==='v'){if(ABAR.seen[a.id])return;ABAR.seen[a.id]=1;}
  try{fetch(ABAR.api+'/api/ads/hit',{method:'POST',headers:{'Content-Type':'application/json','ngrok-skip-browser-warning':'1'},body:JSON.stringify({id:a.id,t})}).catch(()=>{});}catch(e){}}
 function abarEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+// ♿ (12/15 2차) 띠·세로 배너의 읽어 주는 이름 (hadLb 와 같은 규칙 · 다른 페이지 사본에도 그대로 붙일 수 있게 따로)
+function abarLb(a){const ok=v=>{v=String(v==null?'':v).replace(/\s+/g,' ').trim();return v&&!/광고\s*없음/.test(v)?v:'';};a=a||{};
+  return (a.go==='menu'?'안내 · ':'광고 · ')+(ok(a.title)||ok(a.sub)||'제휴 배너 보기');}
 function abarImg(n){return `<img src="${ABAR.src(n)}" alt="" onerror="this.onerror=function(){this.style.display='none'};this.src=ABAR.api+'/api/ads/img/${abarEsc(n)}.jpg'">`;}
 function abarCss(){if(ABAR.css)return;ABAR.css=true;const st=document.createElement('style');st.textContent=
   '#abar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;padding:0 6px env(safe-area-inset-bottom,0px);pointer-events:none}'
@@ -1198,10 +1202,10 @@ function abarCss(){if(ABAR.css)return;ABAR.css=true;const st=document.createElem
   +'.abtg{font-size:9.5px;font-weight:800;background:#e8c46a;color:#3a2c06;border-radius:4px;padding:0 4px;margin-right:5px;vertical-align:1px}'
   +'#abar .x,.abrail .x{position:absolute;width:36px;height:40px;border:0;background:none;font-size:16px;cursor:pointer;padding:0}'
   +'#abar .x{right:2px;top:50%;transform:translateY(-50%);color:rgba(255,255,255,.75)}'
-  +'.abrail{position:fixed;z-index:30;display:flex;flex-direction:column;gap:5px;cursor:pointer;font-family:inherit}'
+  +'.abrail{position:fixed;z-index:20;display:flex;flex-direction:column;gap:5px;cursor:pointer;font-family:inherit}'
   +'.abrail .pic{position:relative;border-radius:12px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.18);line-height:0}'
   +'.abrail img{display:block;width:100%;height:auto;max-height:calc(100vh - 150px);object-fit:contain}'
-  +'.abrail .x{right:0;top:0;width:30px;height:30px;color:#fff;background:rgba(0,0,0,.35);border-radius:0 12px 0 10px;font-size:13px}'
+  +'.abrail .x{right:0;top:0;width:44px;height:44px;display:flex;align-items:flex-start;justify-content:flex-end;padding:7px 9px 0 0;color:#fff;background:radial-gradient(circle at top right,rgba(0,0,0,.5) 0 28px,transparent 29px);border-radius:0 12px 0 0;font-size:14px;line-height:1}'
   +'.abrail .cap{font-size:12px;font-weight:800;line-height:1.3;color:#6b6f76;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}'
   +'html.abar-on body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))!important}'
   +'html.abar-on .toast,html.abar-on #ts{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}'
@@ -1214,15 +1218,18 @@ function abarDraw(){const ok=ABAR.want&&!Object.keys(ABAR.hide).some(k=>k!=='kb'
  const g=abarGap(),side=Math.min(g.l,g.r),rw=Math.min(200,Math.floor(side-28));
  const useRail=ok&&!ABAR.inF&&!ABAR.sclosed&&ABAR.S.length&&rw>=150;
  // ── PC 좌우 세로 배너
+ const tabtop=window.matchMedia&&matchMedia('(min-width:760px) and (max-height:900px)').matches;
  for(const k of ['l','r']){const id='abrail'+k;let el=document.getElementById(id);
   if(!useRail||(k==='l'&&ABAR.S.length<2)){if(el)el.style.display='none';continue;}   // 광고가 1개면 오른쪽에만
+  let rtop=80;
+  if(k==='r'&&tabtop){let mb=0;for(const s of ['.top','.mgst']){const x=document.querySelector(s);if(x){const rc=x.getBoundingClientRect();if(rc.height>0&&rc.bottom>mb)mb=rc.bottom;}}rtop=Math.max(80,Math.ceil(mb+12));if(innerHeight-rtop<240){if(el)el.style.display='none';continue;}}
   if(!ABAR.s)ABAR.s=[abarPick(ABAR.S)];if(ABAR.S.length>1&&!ABAR.s[1])ABAR.s[1]=abarPick(ABAR.S,ABAR.s[0]);
   const a=k==='r'?ABAR.s[0]:ABAR.s[1];if(!a){if(el)el.style.display='none';continue;}
   if(!el){el=document.createElement('div');el.id=id;el.className='abrail';el.setAttribute('role','button');el.tabIndex=0;document.body.appendChild(el);}
-  if(el.dataset.id!==String(a.id)){el.dataset.id=String(a.id);
+  if(el.dataset.id!==String(a.id)){el.dataset.id=String(a.id);el.setAttribute('aria-label',abarLb(a));
    el.innerHTML=`<div class="pic" style="background:${abarEsc(a.bg||'#14233a')}">${abarImg(a.poster)}<button type="button" class="x" aria-label="광고 닫기">✕</button></div><div class="cap"><span class="abtg">${a.go==='menu'?'안내':'광고'}</span>${abarEsc(a.title)}</div>`;
    el.onclick=e=>{if(e.target.closest('.x')){e.stopPropagation();ABAR.sclosed=true;abarDraw();return;}abarHit(a,'c');if(ABAR.go)ABAR.go(a);};}
-  el.style.width=rw+'px';el.style.top='80px';
+  el.style.width=rw+'px';el.style.top=rtop+'px';const im=el.querySelector('img');if(im)im.style.maxHeight=(k==='r'&&tabtop)?Math.max(120,innerHeight-rtop-48)+'px':'';
   if(k==='l'){el.style.left=Math.round((g.l-rw)/2)+'px';el.style.right='';}else{el.style.right=Math.round((g.r-rw)/2)+'px';el.style.left='';}
   el.style.display='flex';abarHit(a,'v');}
  // ── 휴대폰(또는 좌우 여백이 좁은 화면) 하단 띠
@@ -1234,7 +1241,7 @@ function abarDraw(){const ok=ABAR.want&&!Object.keys(ABAR.hide).some(k=>k!=='kb'
  if(!el){el=document.createElement('div');el.id='abar';document.body.appendChild(el);}
  const a=ABAR.a;
  if(el.dataset.id!==String(a.id)){el.dataset.id=String(a.id);const th=a.poster||a.img;
-  el.innerHTML=`<div class="ab" role="button" tabindex="0" style="background:${abarEsc(a.bg||'#14233a')}">${th?abarImg(th):''}<div class="tx"><div class="t1"><span class="abtg">${a.go==='menu'?'안내':'광고'}</span>${abarEsc(a.title)}</div>${a.sub?`<div class="t2">${abarEsc(a.sub)}</div>`:''}</div><button type="button" class="x" aria-label="광고 닫기">✕</button></div>`;
+  el.innerHTML=`<div class="ab" role="button" tabindex="0" aria-label="${abarEsc(abarLb(a))}" style="background:${abarEsc(a.bg||'#14233a')}">${th?abarImg(th):''}<div class="tx"><div class="t1"><span class="abtg">${a.go==='menu'?'안내':'광고'}</span>${abarEsc(a.title)}</div>${a.sub?`<div class="t2">${abarEsc(a.sub)}</div>`:''}</div><button type="button" class="x" aria-label="광고 닫기">✕</button></div>`;
   el.firstElementChild.onclick=e=>{if(e.target.closest('.x')){e.stopPropagation();ABAR.closed=true;abarDraw();return;}abarHit(a,'c');if(ABAR.go)ABAR.go(a);};}
  el.style.display='flex';abarHit(a,'v');}
 addEventListener('resize',()=>{clearTimeout(ABAR.rt);ABAR.rt=setTimeout(abarDraw,150);});
@@ -1251,12 +1258,12 @@ function abarSync(){if(!(CUR&&CUR.k==='aofprac'))ttukFull(false);const k=CUR&&CU
 function adLoad(){if(!API||!window.fetch)return;fetch(API+'/api/ads/live',{headers:{'ngrok-skip-browser-warning':'1'}}).then(r=>r.json())
  .then(r=>{if(!r||!r.ok||!Array.isArray(r.ads))return;r.ads=r.ads.filter(a=>!a.dev||a.dev==='all'||(a.dev==='m')===(innerWidth<760));/* 광고 '보이는 기기'(휴대폰만/PC만) */ADS=r.ads;AD_PICK={};abarSet(r.ads);if(typeof rr2==='function')rr2();}).catch(()=>{});}
 adLoad();
-function listView(){if(CATSEL==='펫')CATSEL='전체';const L=G.filter(g=>!g.study&&g.cat!=='펫'&&(CATSEL==='전체'||g.cat===CATSEL));
+function listView(){const CV=CATS.filter(c=>c==='전체'||G.some(g=>!g.study&&g.cat===c));if(CATSEL==='펫'||!CV.includes(CATSEL))CATSEL='전체';const L=G.filter(g=>!g.study&&g.cat!=='펫'&&(CATSEL==='전체'||g.cat===CATSEL));
  return `${adBanner()}<div class="card">${MEM.tok?`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div class="t">${esc(MEM.nick)} <span class="m">로그인됨</span></div><button class="btn gr sm" onclick="memLogout()">로그아웃</button></div>${meBar()}`
  :`<div class="t" style="margin-bottom:2px">로그인하면 랭킹·레벨·업적·미션이 쌓여요</div><div class="m" style="margin-bottom:8px">로그인 안 해도 게임은 다 할 수 있어요</div><div style="display:flex;gap:6px"><button class="btn" style="flex:1" onclick="memOpen('login')">로그인</button><button class="btn g" style="flex:1" onclick="memOpen('reg')">회원가입</button></div>`}</div>
   ${dailyTile()}
   ${coffeeBox()}
-  <div class="tabs">${CATS.map(c=>`<button class="${c===CATSEL?'on':''}" onclick="CATSEL='${c}';lsSet('gcat',CATSEL);render()">${c}</button>`).join('')}<button onclick="rankBtn()">${window.top!==window.self?'명예의 전당':'랭킹·업적'}</button></div>
+  <div class="tabs gcat">${CV.map(c=>`<button class="${c===CATSEL?'on':''}" onclick="CATSEL='${c}';lsSet('gcat',CATSEL);render()">${c}</button>`).join('')}<button onclick="rankBtn()">${window.top!==window.self?'명예의 전당':'랭킹·업적'}</button></div>
   <div class="grid">${L.map(g=>`<div class="tile" onclick="location.hash='g='+'${g.k}'"><div class="e">${gIco(g)}</div><div class="n">${g.nm}</div><div class="b">${tileBest(g)}</div></div>`).join('')}</div>
   <div class="m" style="text-align:center;margin-top:14px">주간 1~3위에 들면 자랑하기 버튼이 떠요 · 카톡방에 직접 공유해보세요 </div>`;}
 // 👑 홈 안에서 열렸으면 '랭킹·업적' 버튼 → 홈의 명예의 전당(게임/홀덤학습 탭) · 주소로 바로 열었으면 예전처럼 이 화면의 랭킹·업적
