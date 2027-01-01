@@ -157,6 +157,7 @@ function abarHide(why,on){if(on)ABAR.hide[why]=1;else delete ABAR.hide[why];abar
 function abarHit(a,t){if(!a||!a.id||!ABAR.api)return;if(t==='v'){if(ABAR.seen[a.id])return;ABAR.seen[a.id]=1;}
  try{fetch(ABAR.api+'/api/ads/hit',{method:'POST',headers:{'Content-Type':'application/json','ngrok-skip-browser-warning':'1'},body:JSON.stringify({id:a.id,t})}).catch(()=>{});}catch(e){}}
 function abarEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+const esc=abarEsc;   // (01/01 S2) 검색 결과·닉네임·오류 문구 공용 이스케이프
 function abarImg(n){return `<img src="${ABAR.src(n)}" alt="" onerror="this.onerror=function(){this.style.display='none'};this.src=ABAR.api+'/api/ads/img/${abarEsc(n)}.jpg'">`;}
 function abarCss(){if(ABAR.css)return;ABAR.css=true;const st=document.createElement('style');st.textContent=
   '#abar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;padding:0 6px env(safe-area-inset-bottom,0px);pointer-events:none}'
@@ -474,7 +475,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest("button"); if(!t
 let _stT=null;
 $("tsearch").addEventListener("input",e=>{ clearTimeout(_stT); const q=e.target.value.trim(); if(!q){$("tres").style.display="none";return;}
   _stT=setTimeout(async()=>{ try{ const r=await fetch(API+"/api/review/events?q="+encodeURIComponent(q),{headers:{"ngrok-skip-browser-warning":"true"}}); const j=await r.json();
-    window._ev=j.events||[]; $("tres").innerHTML=window._ev.length?window._ev.map((x,i)=>`<button data-ev="${i}">${x.label}${x.buyin?` <small>· 바이인 ${x.buyin}</small>`:""}${x.blind?` <small>· ${x.blind}</small>`:""}</button>`).join(""):`<div class="note" style="padding:9px 11px">검색 결과가 없어요 · 아래에 직접 입력하세요</div>`;
+    window._ev=j.events||[]; $("tres").innerHTML=window._ev.length?window._ev.map((x,i)=>`<button data-ev="${i}">${esc(x.label)}${x.buyin?` <small>· 바이인 ${esc(x.buyin)}</small>`:""}${x.blind?` <small>· ${esc(x.blind)}</small>`:""}</button>`).join(""):`<div class="note" style="padding:9px 11px">검색 결과가 없어요 · 아래에 직접 입력하세요</div>`;
     $("tres").style.display="block"; }catch(err){ $("tres").innerHTML=`<div class="note" style="padding:9px 11px">서버에 연결할 수 없어요 (PC 서버가 꺼져 있을 수 있어요) · 직접 입력하세요</div>`; $("tres").style.display="block"; } },300); });
 document.addEventListener("click",e=>{ const b=e.target.closest("[data-ev]"); if(b){ const x=window._ev[+b.dataset.ev]; S.tname=x.online?x.label:`${x.date||""} ${x.venue||""} ${x.name||""}`.trim(); if(x.buyin) S.tbuy=x.buyin; S.tevent=x;
     if(x.online){ S.anteType="all"; } $("tres").style.display="none"; $("tsearch").value=""; render(); return; }
@@ -487,13 +488,13 @@ $("submit").addEventListener("click",async()=>{
       body:JSON.stringify({token:MTOK,nick:S.nick.trim(),public:S.pub,tournament:S.tname,summary:summary(),data:S,hand:handData()})});
     const j=await r.json().catch(()=>({}));
     if(!r.ok) throw new Error(j.detail||("HTTP "+r.status));
-    $("submitMsg").innerHTML=`<div class="done">✓ 리뷰 <b>#${j.id}</b> 접수됐어요. 답변이 달리면 뚝섬방에서 <b>@${S.nick}</b> 로 알려드려요.</div>`;
+    $("submitMsg").innerHTML=`<div class="done">✓ 리뷰 <b>#${j.id}</b> 접수됐어요. 답변이 달리면 뚝섬방에서 <b>@${esc(S.nick)}</b> 로 알려드려요.</div>`;
     btn.textContent="제출 완료";
     try{ /*gstudy3*/if(localStorage.getItem("mtok")) localStorage.setItem("hr_draft_v1",JSON.stringify(Object.assign(blank(),{nick:S.nick}))); }catch(e){}
     _noSave=true;
     $("submitMsg").innerHTML+=`<button class="b" style="margin-top:8px;width:100%" onclick="_noSave=false;newReview(false)">다른 리뷰 새로 쓰기</button>`;
   }catch(err){ btn.disabled=false; btn.textContent="다시 제출하기";
-    $("submitMsg").innerHTML=`<div class="warn">제출 실패: ${String(err.message||err).includes("fetch")?"서버에 연결할 수 없어요. PC 서버가 꺼져 있을 수 있어요 (쓴 내용은 저장돼 있어요)":err.message}</div>`; }
+    $("submitMsg").innerHTML=`<div class="warn">제출 실패: ${String(err.message||err).includes("fetch")?"서버에 연결할 수 없어요. PC 서버가 꺼져 있을 수 있어요 (쓴 내용은 저장돼 있어요)":esc(err.message)}</div>`; }
 });
 function newReview(ask){ if(ask && !confirm("지금 쓴 내용을 지우고 새로 쓸까요? (닉네임은 남겨둬요)")) return;
   const nick=S.nick; S=blank(); S.nick=nick; $("submit").disabled=false; $("submit").textContent="제출하기"; $("submitMsg").innerHTML="";
