@@ -186,8 +186,8 @@ try{MEM.tok=localStorage.getItem('mtok')||'';MEM.nick=localStorage.getItem('mnic
 if(MEM.tok&&MEM.nick)NICK=MEM.nick;
 function memSave(r){MEM.tok=(r&&r.token)||'';MEM.nick=(r&&r.nick)||'';MEM.login=(r&&r.login)||'';
   try{if(MEM.tok){localStorage.setItem('mtok',MEM.tok);localStorage.setItem('mnick',MEM.nick);localStorage.setItem('mlogin',MEM.login);localStorage.setItem('nick',MEM.nick);localStorage.setItem('nick2',JSON.stringify(MEM.nick));}
-    else['mtok','mnick','mlogin','ddpet_tok'].forEach(k=>localStorage.removeItem(k));}catch(e){}
-  if(MEM.nick)NICK=MEM.nick;try{memChanged();}catch(e){}}
+    else['mtok','mnick','mlogin','ddpet_tok','nick','nick2'].forEach(k=>localStorage.removeItem(k));}catch(e){}   // (01/01 P1-14) 로그아웃하면 닉네임도 같이 지움 (전엔 남아서 로그아웃 뒤에도 그 이름으로 기록·순위가 올라갔음)
+  NICK=MEM.nick||(MEM.tok?NICK:'');try{memChanged();}catch(e){}}
 function memPost(p,b){return fetch(API+p,{method:'POST',headers:{'Content-Type':'application/json','ngrok-skip-browser-warning':'1'},body:JSON.stringify(b)}).then(r=>r.json()).catch(()=>({ok:false,msg:'서버에 연결하지 못했어요. 잠시 뒤 다시 해주세요'}));}
 function memCheck(){if(!MEM.tok||!API)return;fetch(API+'/api/member/me?token='+encodeURIComponent(MEM.tok),{headers:{'ngrok-skip-browser-warning':'1'}}).then(r=>r.json())
   .then(r=>{if(r&&r.ok){if(r.nick!==MEM.nick||r.login!==MEM.login)memSave({token:MEM.tok,nick:r.nick,login:r.login});}else if(r&&r.bad){memSave(null);toast('로그인이 풀렸어요. 다시 로그인해 주세요',2600);}}).catch(()=>{});}
@@ -266,7 +266,7 @@ function kstDay(){const t=new Date(Date.now()+9*3600e3);return t.toISOString().s
 function dailyType(d){const n=Math.floor(Date.parse(d+'T00:00:00Z')/86400000);return DTYPES[n%DTYPES.length];}
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 const RAND0=Math.random;window.DAILY=null;
-function dailyBegin(){const d=kstDay(),[k,lv]=dailyType(d);{const g0=G.find(x=>x.k===k);if(g0&&g0.stub){location.href=g0.stub+location.search+'#daily';return;}}if(!NICK){toast('먼저 닉네임을 저장해 주세요');return;}if(lsGet('daily_start_'+d,0)){toast('오늘 문제는 이미 시작했어요 (하루 1번)');return;}
+function dailyBegin(){const d=kstDay(),[k,lv]=dailyType(d);{const g0=G.find(x=>x.k===k);if(g0&&g0.stub){location.href=g0.stub+location.search+'#daily';return;}}if(!MEM.tok){toast('먼저 로그인해 주세요');try{memOpen('login');}catch(e){}return;}if(lsGet('daily_start_'+d,0)){toast('오늘 문제는 이미 시작했어요 (하루 1번)');return;}
  lsSet('daily_start_'+d,1);let h=0;for(const ch of 'ttuk'+d)h=Math.imul(h^ch.charCodeAt(0),16777619);Math.random=mulberry(h);window.DAILY={k,lv,d,sent:false};location.hash='g='+k;}
 function dailyEnd(){window.DAILY=null;Math.random=RAND0;}
 function dailySubmit(score,detail){const D=window.DAILY;if(!D||D.sent)return;if(!MEM.tok){toast('오늘의 문제는 로그인해야 제출돼요 (목록 맨 위 로그인)',2800);memOpen('login');return;}D.sent=true;Math.random=RAND0;lsSet('daily_done_'+D.d,{score,detail});
@@ -1213,7 +1213,12 @@ function abarCss(){if(ABAR.css)return;ABAR.css=true;const st=document.createElem
   document.head.appendChild(st);}
 // 본문 칸 바깥 좌우 여백(px) · 본문 칸을 못 찾으면 0
 function abarParentRail(){try{const d=parent.document;return ['abrailr','abraill'].some(id=>{const e=d.getElementById(id);return e&&e.style.display!=='none';});}catch(e){return false;}}
-function abarGap(){const c=document.querySelector(ABAR.sel);if(!c)return {l:0,r:0,c:null};const r=c.getBoundingClientRect();return {l:r.left,r:innerWidth-r.right,c:r};}
+// (01/01 games_battle) PC 820px+ 에선 .wrap{zoom:1.35} · 브라우저마다 getBoundingClientRect 가 zoom 전/후 좌표 중 하나라 innerWidth 와 섞이면 오른쪽 여백을 크게 재서 세로 배너가 본문과 겹쳤음
+//   → 두 좌표(그대로 · ×zoom) 중 본문이 더 넓게 차지하는 쪽으로 좌우 여백을 잡음 (작게 잡으면 배너가 작아지거나 하단 띠로 바뀔 뿐 겹치지 않음)
+function abarGap(){const c=document.querySelector(ABAR.sel);if(!c)return {l:0,r:0,c:null};const r=c.getBoundingClientRect();
+ let z=1;try{z=parseFloat(getComputedStyle(c).zoom)||1;}catch(e){}
+ const L=Math.min(r.left,r.left*z),R=Math.max(r.right,r.right*z);
+ return {l:Math.max(0,L),r:Math.max(0,innerWidth-R),c:r};}
 function abarDraw(){const ok=ABAR.want&&!Object.keys(ABAR.hide).some(k=>k!=='kb');abarCss();
  const g=abarGap(),side=Math.min(g.l,g.r),rw=Math.min(200,Math.floor(side-28));
  const useRail=ok&&!ABAR.inF&&!ABAR.sclosed&&ABAR.S.length&&rw>=150;
@@ -1278,8 +1283,8 @@ function dailyView(){const d=kstDay(),[k,lv]=dailyType(d);const g=G.find(x=>x.k=
  const fmt=x=>D&&D.unit==='logic'?esc(x[2]):(x[2]&&x[2]==='실패'?'실패':fmtScore(k,x[1]));
  const rule={sudoku:'스도쿠 보통 · 빨리 풀수록 높은 순위',logic:'논리 퍼즐 5문제 · 많이 맞히고 빨리 풀수록',speed50:'1 to 50 · 빠를수록',kakuro:'카쿠로 보통 · 빠를수록',codebreak:'코드 브레이커 · 적은 시도로',nutadv:'넛 우위 · 틀릴 때까지 연속 정답',nerdle:'수식 맞히기 · 적은 시도로',nonogram:'노노그램 보통 · 빠를수록'}[k]||'';
  return `<div class="card" style="text-align:center"><div class="m">${d} · 모두 같은 문제 · 하루 1번</div><div style="font-size:26px;margin:6px 0">${g?gIco(g):''}</div><div class="t" style="font-size:19px">${g?g.nm:gName(k)}</div><div class="m">${rule}</div></div>
-  ${!NICK?`<div class="card"><div class="t">닉네임을 먼저 저장해요</div><div style="display:flex;gap:6px;margin-top:6px"><input class="q" id="nk" placeholder="예: 구우"><button class="btn" onclick="setNick($('nk').value);render()">저장</button></div></div>`:''}
-  ${done?`<div class="gok">✓ 오늘 제출 완료 · 내 기록 <b>${esc(done.detail||'')}</b></div>`:started?`<div class="card m">오늘 문제는 이미 시작했어요. 하루 1번이라 다시 할 수 없어요.</div>`:NICK?`<button class="btn full g" onclick="dailyBegin()">도전하기 (한 번뿐이에요!)</button>`:''}
+  ${!MEM.tok?`<div class="card"><div class="t">로그인하면 도전할 수 있어요</div><div class="m" style="margin-top:2px">오늘의 문제 순위는 회원 닉네임으로 올라가요</div><div style="display:flex;gap:6px;margin-top:8px"><button class="btn" style="flex:1" onclick="memOpen('login')">로그인</button><button class="btn g" style="flex:1" onclick="memOpen('reg')">회원가입</button></div></div>`:''}
+  ${done?`<div class="gok">✓ 오늘 제출 완료 · 내 기록 <b>${esc(done.detail||'')}</b></div>`:started?`<div class="card m">오늘 문제는 이미 시작했어요. 하루 1번이라 다시 할 수 없어요.</div>`:MEM.tok?`<button class="btn full g" onclick="dailyBegin()">도전하기 (한 번뿐이에요!)</button>`:''}
   <div class="sec">오늘 순위 ${B.length?`(${B.length}명)`:''}</div><div class="card">${B.length?B.map((x,i)=>`<div class="row"${x[0]===NICK?' style="background:var(--blue2);border-radius:8px"':''}><span>${(i+1)+'.'} ${lvIco(x[0])}${esc(x[0])}${lvTag(x[0])}</span><span class="m">${fmt(x)}</span></div>`).join(''):'<span class="m">아직 아무도 안 풀었어요. 첫 1등이 되어보세요!</span>'}</div>
   ${DLIVE&&DLIVE.y&&DLIVE.y.board.length?`<div class="sec">어제의 TOP 3 · ${gName(DLIVE.y.game)}</div><div class="card">${DLIVE.y.board.map((x,i)=>`<div class="row"><span>${i+1}. ${esc(x[0])}</span><span class="m">${esc(x[2]||String(x[1]))}</span></div>`).join('')}</div>`:''}
   <div class="m" style="text-align:center">7일 연속 참여하면 개근상 업적</div>`;}
