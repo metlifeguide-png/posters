@@ -51,7 +51,7 @@ const CODE=(new URLSearchParams(location.search).get('c')||'').replace(/[^A-Za-z
 const MEM={tok:LS('mtok'),nick:LS('mnick')};
 let INFO=null,BUSY=false,RUN=0,JUST=false;
 const pad=v=>String(v).padStart(2,'0');
-const fmt=ts=>{if(!ts)return '';const d=new Date(ts*1000);return `${pad(d.getMonth()+1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;};
+const fmt=ts=>{if(!ts)return '';const d=new Date(ts*1000);return `${pad(d.getFullYear()%100)}.${pad(d.getMonth()+1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;};
 const mine=()=>{try{return JSON.parse(LS('fair_mine')||'[]').includes(CODE);}catch(e){return false;}};
 function fail(t){$('app').innerHTML=`<div class="card"><b>🔒 공평 봉인 추첨</b><p class="note">${esc(t)}</p></div>`;}
 
@@ -59,7 +59,7 @@ async function load(){
  if(!CODE)return fail('주소가 잘못됐어요. 카톡에서 받은 링크로 다시 열어 주세요.');
  if(/^__API/.test(API))return fail('서버 주소가 아직 설정되지 않았어요.');
  try{
-  const r=await fetch(API+'/api/fair/info/'+CODE,{cache:'no-store'});const d=await r.json();
+  const r=await fetch(API+'/api/fair/info/'+CODE,{cache:'no-store',headers:{'ngrok-skip-browser-warning':'1'}});const d=await r.json();
   if(!d.ok)return fail('없거나 지워진 추첨이에요.');
   INFO=d;render(false);
  }catch(e){fail('불러오지 못했어요. 잠시 후 다시 열어 주세요.');}
@@ -106,7 +106,7 @@ async function openDraw(){
  if(nm)try{localStorage.setItem('nick',nm);}catch(e){}
  BUSY=true;const b=$('ob');b.disabled=true;b.textContent='봉인 여는 중…';
  try{
-  const r=await fetch(API+'/api/fair/open/'+CODE,{method:'POST',headers:{'Content-Type':'application/json'},
+  const r=await fetch(API+'/api/fair/open/'+CODE,{method:'POST',headers:{'Content-Type':'application/json','ngrok-skip-browser-warning':'1'},
    body:JSON.stringify({token:MEM.tok,opener_name:nm,creator_key:LS('fair_ck')})});
   const d=await r.json().catch(()=>({}));
   if(!r.ok){
