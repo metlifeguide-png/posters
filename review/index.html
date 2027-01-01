@@ -172,7 +172,8 @@ function abarCss(){if(ABAR.css)return;ABAR.css=true;const st=document.createElem
   +'.abrail{position:fixed;z-index:30;display:flex;flex-direction:column;gap:5px;cursor:pointer;font-family:inherit}'
   +'.abrail .pic{position:relative;border-radius:12px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.18);line-height:0}'
   +'.abrail img{display:block;width:100%;height:auto;max-height:calc(100vh - 150px);object-fit:contain}'
-  +'.abrail .x{right:0;top:0;width:30px;height:30px;color:#fff;background:rgba(0,0,0,.35);border-radius:0 12px 0 10px;font-size:13px}'
+  +'.abrail .x{right:0;top:0;width:36px;height:36px;color:#fff;background:rgba(0,0,0,.35);border-radius:0 12px 0 10px;font-size:13px}'
+  +'.abrail .x::after{content:"";position:absolute;inset:-4px}'   // (01/01) 눌리는 자리는 44px
   +'.abrail .cap{font-size:12px;font-weight:800;line-height:1.3;color:#6b6f76;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}'
   +'html.abar-on body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))!important}'
   +'html.abar-on .toast,html.abar-on #ts{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}'
@@ -219,7 +220,7 @@ ABAR.go=a=>{if(a.go==='url'){window.open(a.val,'_blank','noopener');return;}
  if(a.go==='poster'){if(a.poster)window.open(ABAR.src(a.poster),'_blank','noopener');return;}
  if(window.top!==window.self){parent.postMessage({t:'ttuk-go',k:a.val},'*');return;}
  location.href='../hub/?home#'+a.val;};
-if(API)fetch(API+'/api/ads/live',{headers:{'ngrok-skip-browser-warning':'1'}}).then(r=>r.json()).then(r=>{if(r&&r.ok){abarSet(r.ads);abarShow(true);}}).catch(()=>{});
+if(API)fetch(API+'/api/ads/live',{headers:{'ngrok-skip-browser-warning':'1'}}).then(r=>r.json()).then(r=>{if(r&&r.ok){abarSet((r.ads||[]).filter(a=>!a.dev||a.dev==='all'||(a.dev==='m')===(innerWidth<760)));abarShow(true);}}).catch(()=>{});   // (01/01) 광고 '보이는 기기'(휴대폰만/PC만) · 게임 p7.js 와 같은 규칙
 
 const POS={/*hu2*/2:["BTN/SB","BB"],3:["BTN","SB","BB"],4:["CO","BTN","SB","BB"],5:["HJ","CO","BTN","SB","BB"],6:["LJ","HJ","CO","BTN","SB","BB"],7:["UTG","LJ","HJ","CO","BTN","SB","BB"],8:["UTG","UTG+1","LJ","HJ","CO","BTN","SB","BB"],9:["UTG","UTG+1","UTG+2","LJ","HJ","CO","BTN","SB","BB"]};
 const RK="AKQJT98765432", SU=[["s","♠"],["h","♥"],["d","♦"],["c","♣"]];
@@ -324,11 +325,14 @@ function render(){
   const ps=[...S.parts].sort((a,b)=>a-b);
   $("stacks").innerHTML=ps.map(i=>{const c=num(S.stacks[i]); const v=S.unit==="bb"&&BB()>0?(c?Math.round(c/BB()*10)/10:""):(c||"");
     return `<div class="stk"><b style="color:${i===S.hero?"var(--accent)":"var(--vil)"}">${pn(i)}${i===S.hero?" · 나":""}</b><input data-st="${i}" inputmode="decimal" value="${v}" placeholder="${S.unit==="bb"?"BB":"칩"}"><small>${c?(S.unit==="bb"?fmt(c):bbs(c)):""}</small></div>`;}).join("");
-  const h=num(S.stacks[S.hero]); $("effLine").innerHTML=h&&BB()?"유효 스택: "+ps.filter(i=>i!==S.hero).map(i=>`vs ${pn(i)} <b>${bbs(Math.min(h,num(S.stacks[i])))}</b>`).join(" · "):"";
+  effDraw();
   $("heroCards").innerHTML=["h0","h1"].map(k=>slot(k)).join("");
   chipsHTML("pub",[["1","공개"],["0","나만 보기"]],S.pub?"1":"0","pb");
   drawActions(); drawPreview(); save();
 }
+// (01/01) 유효 스택 줄: 그리기(render)와 스택 입력(아래 input 이벤트) 두 곳이 같이 씀 · 전엔 스택을 고쳐도 이 줄이 안 바뀌었음
+function effDraw(){ const ps=[...S.parts].sort((a,b)=>a-b), h=num(S.stacks[S.hero]);
+  $("effLine").innerHTML=h&&BB()?"유효 스택: "+ps.filter(i=>i!==S.hero).map(i=>`vs ${pn(i)} <b>${bbs(Math.min(h,num(S.stacks[i])))}</b>`).join(" · "):""; }
 function slot(k){ const c=S.cards[k]; return `<button class="cd ${c?"":"e"} ${pick.target===k&&sheetOpen?"tg":""}" data-slot="${k}">${c?cardHTML(c):"+"}</button>`; }
 function setupOK(){ return BB()>0 && S.parts.length>=2 && S.parts.every(i=>num(S.stacks[i])>0); }
 function drawActions(){
@@ -444,7 +448,7 @@ document.addEventListener("input",e=>{ const t=e.target;
     if(t.id==="bb"){ S._autoBB=false; if(S._autoAnte) S.ante=String(autoAnte()); }
     if(t.id==="ante") S._autoAnte=false;
     if(["sb","bb","ante"].includes(t.id)){ render(); } else {drawPreview(); save();} return; }
-  if(t.dataset.st!=null){ const i=+t.dataset.st, v=num(t.value); S.stacks[i]=S.unit==="bb"?v*BB():v; clearTimeout(t._t); t._t=setTimeout(()=>{ const f=document.activeElement===t; drawActions(); drawPreview(); save(); const s=t.parentElement.querySelector("small"); if(s){const c=num(S.stacks[i]); s.textContent=c?(S.unit==="bb"?fmt(c):bbs(c)):"";} const h=num(S.stacks[S.hero]); },300); }
+  if(t.dataset.st!=null){ const i=+t.dataset.st, v=num(t.value); S.stacks[i]=S.unit==="bb"?v*BB():v; clearTimeout(t._t); t._t=setTimeout(()=>{ const f=document.activeElement===t; drawActions(); drawPreview(); save(); const s=t.parentElement.querySelector("small"); if(s){const c=num(S.stacks[i]); s.textContent=c?(S.unit==="bb"?fmt(c):bbs(c)):"";} effDraw(); },300); }
 });
 document.addEventListener("click",e=>{ const t=e.target.closest("button"); if(!t) return; const d=t.dataset;
   if(d.at){S.anteType=d.at; if(S._autoAnte) S.ante=String(autoAnte());} else if(d.rg){S.reg=d.rg;} else if(d.stg){S.stage=d.stg;}
