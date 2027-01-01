@@ -199,7 +199,7 @@ body.qrtb #kt,body.qrtb #kw{display:none!important}
 <div id="hands"></div></div>
 </section></main><div id="kw" hidden><div id="kh"><span id="kg">⠿</span><span id="kl"></span><button class="btn" id="kx">▼ 접기</button></div><div id="kp"></div></div><button class="btn pri" id="kt" hidden>⌨ 키패드</button><div id="ts"></div>
 <script>
-const $=s=>document.querySelector(s),f=x=>String(+(+x).toFixed(2)),esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const $=s=>document.querySelector(s),f=x=>String(+(+x).toFixed(2)),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const P9=['UTG','UTG+1','UTG+2','LJ','HJ','CO','BTN','SB','BB'],PK=['UTG','U+1','U+2','LJ','HJ','CO','BTN','SB','BB'];
 const AL={U:'UTG',UTG:'UTG',U1:'UTG+1','U+1':'UTG+1','UTG+1':'UTG+1',U2:'UTG+2','U+2':'UTG+2','UTG+2':'UTG+2',LJ:'LJ',HJ:'HJ',CO:'CO',BTN:'BTN',BN:'BTN',SB:'SB',BB:'BB'};
 const SY={'♠':'s','♥':'h','♦':'d','♣':'c'},SR={s:'♠',h:'♥',d:'♦',c:'♣'};
@@ -307,7 +307,7 @@ ABAR.go=a=>{if(a.go==='url'){window.open(a.val,'_blank','noopener');return;}
  if(a.go==='poster'){if(a.poster)window.open(ABAR.src(a.poster),'_blank','noopener');return;}
  if(window.top!==window.self){parent.postMessage({t:'ttuk-go',k:a.val},'*');return;}
  location.href='../hub/?home#'+a.val;};
-if(API)fetch(API+'/api/ads/live',{headers:{'ngrok-skip-browser-warning':'1'}}).then(r=>r.json()).then(r=>{if(r&&r.ok){abarSet(r.ads);abarShow(true);}}).catch(()=>{});
+if(API)fetch(API+'/api/ads/live',{headers:{'ngrok-skip-browser-warning':'1'}}).then(r=>r.json()).then(r=>{if(r&&r.ok){abarSet((r.ads||[]).filter(a=>!a.dev||a.dev==='all'||(a.dev==='m')===(innerWidth<760)));abarShow(true);}}).catch(()=>{});   // (01/01) 광고 '보이는 기기'(휴대폰만/PC만) · 게임 p7.js 와 같은 규칙
 
 try{U=JSON.parse(localStorage.getItem('qr_sess')||'null')}catch(e){}
 const ck=()=>'hr1_'+U.login.toLowerCase();
@@ -772,7 +772,7 @@ init();
 // 👤 핸드 기록은 뚝섬 회원 로그인(홈 오른쪽 위)을 그대로 씀 · 따로 아이디를 만들지 않음 (서버 /api/qr/member)
 async function qrMember(){$('#auth').hidden=true;
  try{const r=await fetch(API+'/api/qr/member',{method:'POST',headers:H,body:JSON.stringify({mtok:MTOK})}),j=await r.json().catch(()=>({}));
-  if(!r.ok){memGate();return}
+  if(!r.ok){if(!GUEST)qrGuest();toast('로그인이 끝났어요 · 비회원으로 열었어요 (다시 로그인하면 저장돼요)');return}   // (01/01) 만료 토큰: 전면 차단(memGate) 대신 비회원 모드로 바로 쓰게
   U={login:j.login,token:j.token};try{localStorage.setItem('qr_sess',JSON.stringify(U))}catch(e){}await boot()}
  catch(e){if(U)await boot();else{$('#auth').hidden=false;$('#am').textContent='서버에 연결할 수 없어요'}}}
 // 👤 빠른복기는 뚝섬 회원만 (홈 오른쪽 위 로그인을 같이 씀 · 서버 quickrec.py가 mtok 확인)
