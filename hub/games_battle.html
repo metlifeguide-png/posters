@@ -295,6 +295,159 @@ const catName=h=>h[0]===8&&h[1]===14?'로열 플러시':CAT[h[0]];
 let CUR=null,ST=null;
 function stage(){return $('app');}
 function setTitle(t,ic){const e=$('tt');e.textContent=t;if(ic)e.insertAdjacentHTML('afterbegin',ic);}
+// 공용 소리 관리자 (01/02) · 게임·학습 모든 쪽에 들어감 (build.bat 에서 p2a.js 바로 앞 = 분할.py core 구역)
+//  쓰는 법: AUD.play('chip') · AUD.startBgm('lounge') · AUD.setTension(0.7,2) · AUD.stopBgm(1)
+//  소리 파일·크기 표: templates/blog/audio/slots.js (못 읽어도 아래 기본 효과음 12종으로 동작) · 기본은 꺼짐
+const AUD=(function(){
+const AC=window.AudioContext||window.webkitAudioContext,LS_KEY='ttuk_aud_v1',NO_NET=location.protocol==='file:';
+const SFX={chip:{ready:true,gain:.85},chip_big:{ready:true,gain:.9},click:{ready:true,gain:.72},confirm:{ready:true,gain:.82},cancel:{ready:true,gain:.78},menu:{ready:true,gain:.75},locked:{ready:true,gain:.78},card:{ready:true,gain:.85},tick:{ready:true,gain:.72},win_big:{ready:true,gain:.95},win:{ready:true,gain:.9},lose:{ready:true,gain:.82}};
+const BGM={lounge_base:{ready:false,bpm:92,gain:.34},lounge_tension:{ready:false,bpm:92,gain:.34},pet_cozy:{ready:false,bpm:84,gain:.34}};
+const GROUPS={lounge:['lounge_base','lounge_tension'],pet:['pet_cozy']};   // 첫 번째가 바탕 곡, 두 번째가 긴장 곡
+const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k),clamp01=v=>Math.min(1,Math.max(0,+v||0));
+
+// ---- 설정 저장 ----
+const cfg={on:false,sfx:.8,bgm:.6};
+try{const v=JSON.parse(localStorage.getItem(LS_KEY)||'{}')||{};cfg.on=v.on===true;for(const k of ['sfx','bgm'])if(typeof v[k]==='number')cfg[k]=clamp01(v[k]);}catch(e){}
+function saveCfg(){try{localStorage.setItem(LS_KEY,JSON.stringify(cfg));}catch(e){}}
+
+// ---- 소리 길: 효과음·배경음(바탕+긴장) → 전체 ----
+let ctx=null,masterGain,sfxGain,bgmGain,bgmBaseGain,bgmTensionGain,resuming=Promise.resolve(),tensionLv=0;
+function mkGain(v,to){const n=ctx.createGain();n.gain.value=v;n.connect(to);return n;}
+function rampTo(p,v,sec){const t=ctx.currentTime;p.cancelScheduledValues(t);p.setValueAtTime(p.value,t);p.linearRampToValueAtTime(v,t+Math.max(.02,+sec||0));}
+function buildCtx(){
+ if(ctx||!AC)return !!ctx;
+ try{ctx=new AC();}catch(e){return false;}
+ masterGain=mkGain(cfg.on?1:0,ctx.destination);sfxGain=mkGain(cfg.sfx,masterGain);bgmGain=mkGain(cfg.bgm,masterGain);
+ bgmBaseGain=mkGain(1-.45*tensionLv,bgmGain);bgmTensionGain=mkGain(tensionLv,bgmGain);return true;}
+// 켜짐+화면 보임일 때만 돌리고, 아니면 멈춤
+function syncCtx(){if(!ctx)return;try{const p=cfg.on&&!document.hidden?ctx.resume():ctx.suspend();resuming=Promise.resolve(p).catch(()=>{});}catch(e){}}
+function unlock(){if(!cfg.on||!buildCtx())return;if(ctx.state!=='running')syncCtx();loadSlots();runBgm();}
+
+// ---- 파일 찾기: 같은 주소 /blog/audio/ 먼저, 안 되면 서버(API) 주소. 한 번 된 주소를 다음부터 먼저 씀 ----
+const bases=['/blog/audio/'];
+if(typeof API==='string'&&/^https?:/.test(API)){const b=API.replace(/\/$/,'')+'/blog/audio/';if(b!==location.origin+bases[0])bases.push(b);}
+function goodBase(b){const i=bases.indexOf(b);if(i>0){bases.splice(i,1);bases.unshift(b);}}
+let extName='';
+function fileExt(){if(!extName){let ok='';try{ok=document.createElement('audio').canPlayType('audio/ogg; codecs=opus');}catch(e){}extName=ok?'.ogg':'.mp3';}return extName;}
+function decodeBuf(raw){return new Promise((res,rej)=>{const p=ctx.decodeAudioData(raw,res,rej);if(p&&p.catch)p.catch(rej);});}   // 옛 사파리는 콜백만 됨
+async function fetchBuf(path,url){
+ if(NO_NET)return null;
+ for(const b of url?['']:bases.slice()){
+  try{const r=await fetch(url||b+path);if(!r.ok)continue;const d=await decodeBuf(await r.arrayBuffer());if(b)goodBase(b);return d;}catch(e){}}
+ return null;}
+const bufs=new Map();
+function getBuf(kind,nm){
+ const key=kind+'/'+nm;if(bufs.has(key))return bufs.get(key);
+ const p=fetchBuf(key+fileExt(),kind==='bgm'?BGM[nm].url:'');bufs.set(key,p);
+ p.then(d=>{if(!d)setTimeout(()=>{if(bufs.get(key)===p)bufs.delete(key);},30000);});   // 실패는 30초 동안만 기억 (끊김이 풀리면 다시 받음)
+ return p;}
+
+// ---- slots.js 는 소리를 처음 켤 때 한 번만 읽음 ----
+let slotsP=null;
+function addScript(src){return new Promise(res=>{const s=document.createElement('script');s.async=true;s.src=src;s.onload=()=>res(!!window.HOLDEM_AUDIO_SLOTS);s.onerror=()=>res(false);document.head.appendChild(s);});}
+function mergeSlots(){
+ const S=window.HOLDEM_AUDIO_SLOTS;if(!S||typeof S!=='object')return;
+ for(const [own,ext] of [[SFX,S.sfx],[BGM,S.bgm]])for(const k in own){
+  const x=ext&&ext[k];if(!x||own[k].url)continue;   // registerBgm 으로 직접 넣은 곡이 우선
+  if(typeof x.ready==='boolean')own[k].ready=x.ready;if(typeof x.gain==='number')own[k].gain=clamp01(x.gain);if(typeof x.bpm==='number')own[k].bpm=x.bpm;}}
+function loadSlots(){
+ if(!slotsP)slotsP=(async()=>{if(!window.HOLDEM_AUDIO_SLOTS&&!NO_NET)for(const b of bases.slice())if(await addScript(b+'slots.js')){goodBase(b);break;}mergeSlots();})();
+ return slotsP;}
+
+// ---- 효과음 ----
+const lastAt={};
+function playSfx(nm,opt){
+ if(!cfg.on||!ctx||document.hidden||!has(SFX,nm)||!SFX[nm].ready)return;
+ const t0=performance.now();if(t0-(lastAt[nm]||-1e9)<35)return;lastAt[nm]=t0;
+ const o=opt||{},jit=o.jitter==null?.03:+o.jitter||0,rate=Math.max(.25,(+o.rate||1)+(Math.random()*2-1)*jit),vol=SFX[nm].gain*(o.gain==null?1:Math.max(0,+o.gain||0));
+ Promise.all([getBuf('sfx',nm),resuming]).then(([d])=>{
+  if(!d||!cfg.on||ctx.state!=='running'||performance.now()-t0>1200)return;   // 너무 늦게 온 소리는 버림
+  const s=ctx.createBufferSource(),v=mkGain(vol,sfxGain);s.buffer=d;s.playbackRate.value=rate;s.connect(v);s.onended=()=>v.disconnect();s.start();}).catch(()=>{});}
+
+// ---- 배경음 ----
+let wantGroup='',bgmRun=null,bgmTk=0;
+async function runBgm(){
+ if(!wantGroup||bgmRun||!cfg.on||!ctx)return;
+ const tk=++bgmTk;await loadSlots();if(tk!==bgmTk)return;
+ const names=GROUPS[wantGroup];if(!BGM[names[0]].ready)return;
+ const got=await Promise.all(names.map(n=>BGM[n].ready?getBuf('bgm',n):null));
+ if(tk!==bgmTk||!cfg.on||!got[0])return;
+ const at=ctx.currentTime+.05,len=Math.min(...got.filter(Boolean).map(d=>d.duration)),run={srcs:[],outs:[]};   // 두 곡은 같은 시각에 시작하고 같은 길이로 돌아 어긋나지 않음
+ got.forEach((d,i)=>{if(!d)return;const s=ctx.createBufferSource(),v=mkGain(BGM[names[i]].gain,i?bgmTensionGain:bgmBaseGain);
+  s.buffer=d;s.loop=true;s.loopEnd=len;s.connect(v);s.start(at);run.srcs.push(s);run.outs.push(v);});
+ bgmRun=run;}
+function startBgm(group){if(!has(GROUPS,group)||wantGroup===group)return;if(wantGroup)stopBgm(.4);wantGroup=group;runBgm();}
+function stopBgm(fadeSec){
+ const f=fadeSec==null?.6:Math.max(0,+fadeSec||0),run=bgmRun;wantGroup='';bgmRun=null;bgmTk++;setTension(0,f);
+ if(!run)return;run.outs.forEach(v=>rampTo(v.gain,0,f));run.srcs.forEach((s,i)=>{s.onended=()=>run.outs[i].disconnect();try{s.stop(ctx.currentTime+f+.05);}catch(e){}});}
+function setTension(level,fadeSec){tensionLv=clamp01(level);if(!ctx)return;const f=fadeSec==null?1.5:fadeSec;rampTo(bgmBaseGain.gain,1-.45*tensionLv,f);rampTo(bgmTensionGain.gain,tensionLv,f);}
+function registerBgm(slot,url){if(!has(BGM,slot)||!url)return false;BGM[slot].url=String(url);BGM[slot].ready=true;bufs.delete('bgm/'+slot);runBgm();return true;}
+
+// ---- 켜기·끄기·크기 ----
+function setMuted(m){
+ cfg.on=!m;saveCfg();
+ if(cfg.on)unlock();else if(ctx)setTimeout(()=>{if(!cfg.on)syncCtx();},80);   // 살짝 줄인 뒤 멈춤 (뚝 끊기는 소리 방지)
+ if(ctx)rampTo(masterGain.gain,cfg.on?1:0,.05);
+ paintUi();}
+function setVol(kind,val){if(kind!=='sfx'&&kind!=='bgm')return;cfg[kind]=clamp01(val);saveCfg();if(ctx)rampTo((kind==='sfx'?sfxGain:bgmGain).gain,cfg[kind],.05);paintUi();}
+function getState(){const rd=o=>Object.keys(o).filter(k=>o[k].ready);return {on:cfg.on,sfx:cfg.sfx,bgm:cfg.bgm,tension:tensionLv,group:wantGroup,playing:!!bgmRun,ctx:ctx?ctx.state:'none',ready:{sfx:rd(SFX),bgm:rd(BGM)}};}
+
+// ---- 위 줄 소리 버튼 + 작은 설정 창 ----
+const CSS_TXT=`.top #audBtn{min-width:34px;width:34px;height:34px;padding:0;flex:none;cursor:pointer}
+.top #audBtn[aria-pressed="true"]{color:var(--du-gold,#e8bc52)}
+#audBtn svg{width:18px;height:18px;display:block}
+#audBtn:focus-visible,#audPop :focus-visible{outline:2px solid var(--du-gold,#e8bc52);outline-offset:2px}
+#audPop{position:fixed;z-index:70;box-sizing:border-box;width:248px;max-width:calc(100vw - 16px);background:var(--du-pop,#17191e);color:var(--du-t1,#f5f8fc);border:1px solid var(--du-line2,rgba(255,255,255,.24));border-radius:12px;padding:10px 12px 12px;font-size:14px}
+#audPop[hidden]{display:none}
+#audPop .ah{display:flex;align-items:center;justify-content:space-between;font-weight:700}
+#audPop button{font:inherit;font-weight:700;color:var(--du-t1,#f5f8fc);background:var(--du-s2,#1f2228);border:0;cursor:pointer}
+#audPop button:hover{background:var(--du-s3,#2a2d35)}
+#audPop .ax{position:relative;width:36px;height:36px;padding:0;border-radius:50%;line-height:1}
+#audPop .ax::after{content:"";position:absolute;inset:-4px}
+#audPop .am{display:block;width:100%;min-height:44px;margin:10px 0 4px;border:1px solid var(--du-line2,rgba(255,255,255,.24));border-radius:10px}
+#audPop label{display:grid;grid-template-columns:48px 1fr 36px;align-items:center;gap:8px;min-height:44px;color:var(--du-t2,#d6d9df);font-size:13px}
+#audPop input{width:100%;min-width:0;height:44px;margin:0;accent-color:var(--du-gold,#e8bc52);cursor:pointer}
+#audPop output{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:480px){.top #audBtn{min-width:44px;min-height:44px;width:44px;padding:0;flex:none}}`;
+const SPK='<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/>',ICO_ON=SPK+'<path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>',ICO_OFF=SPK+'<path d="m16 9.5 5 5M21 9.5l-5 5"/>';
+let btnEl=null,popEl=null;
+function paintUi(){
+ if(btnEl){btnEl.setAttribute('aria-pressed',String(cfg.on));btnEl.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${cfg.on?ICO_ON:ICO_OFF}</svg>`;}
+ if(popEl){popEl.querySelector('.am').textContent=cfg.on?'소리 끄기':'소리 켜기';
+  for(const k of ['sfx','bgm']){const r=popEl.querySelector(`input[name="${k}"]`),n=Math.round(cfg[k]*100);if(+r.value!==n)r.value=n;r.nextElementSibling.textContent=n+'%';}}}
+function closePop(refocus){if(!popEl||popEl.hidden)return;popEl.hidden=true;btnEl.setAttribute('aria-expanded','false');if(refocus)btnEl.focus();}
+function openPop(){
+ if(!popEl){
+  const row=(k,t)=>`<label><span>${t}</span><input type="range" name="${k}" min="0" max="100" step="1"><output></output></label>`;
+  popEl=document.createElement('div');popEl.id='audPop';popEl.hidden=true;popEl.setAttribute('role','dialog');popEl.setAttribute('aria-label','사운드 설정');
+  popEl.innerHTML=`<div class="ah"><span>사운드</span><button type="button" class="ax" aria-label="닫기">✕</button></div><button type="button" class="am"></button>${row('sfx','효과음')}${row('bgm','배경음')}`;
+  popEl.querySelector('.ax').onclick=()=>closePop(true);
+  popEl.querySelector('.am').onclick=()=>{setMuted(cfg.on);playSfx('click');};
+  popEl.addEventListener('input',e=>setVol(e.target.name,e.target.value/100));
+  popEl.addEventListener('change',e=>{if(e.target.name==='sfx')playSfx('click');});   // 바꾼 크기를 바로 들려줌
+  document.body.appendChild(popEl);}
+ const r=btnEl.getBoundingClientRect();popEl.style.top=Math.round(r.bottom+8)+'px';popEl.style.right=Math.max(8,Math.round(document.documentElement.clientWidth-r.right))+'px';
+ popEl.hidden=false;btnEl.setAttribute('aria-expanded','true');paintUi();popEl.querySelector('.am').focus();}
+function onBtn(){
+ if(!cfg.on){setMuted(false);playSfx('click');toast('사운드 켜짐 · 다시 누르면 볼륨/끄기');return;}
+ if(popEl&&!popEl.hidden)closePop();else openPop();}
+function mountUi(){
+ const bar=document.querySelector('.top'),nb=document.getElementById('newBtn');if(!AC||!bar||!nb||nb.parentNode!==bar||document.getElementById('audBtn'))return;
+ const st=document.createElement('style');st.textContent=CSS_TXT;document.head.appendChild(st);
+ btnEl=document.createElement('button');btnEl.id='audBtn';btnEl.type='button';btnEl.setAttribute('aria-label','사운드 설정');btnEl.setAttribute('aria-haspopup','dialog');btnEl.setAttribute('aria-expanded','false');
+ btnEl.onclick=onBtn;bar.insertBefore(btnEl,nb);paintUi();}
+
+// ---- 첫 손짓에서 소리 풀기 (전화 뒤 멈춘 것도 다음 손짓에 다시 풀림) ----
+for(const ev of ['pointerdown','pointerup','click','keydown'])document.addEventListener(ev,e=>{
+ if(ev==='pointerdown'){if(popEl&&!popEl.hidden&&!popEl.contains(e.target)&&!btnEl.contains(e.target))closePop();if(e.pointerType!=='mouse')return;}   // 터치는 손을 뗄 때부터 브라우저가 허락함
+ if(ev==='keydown'&&e.key==='Escape'){closePop(true);return;}
+ if(cfg.on&&(!ctx||ctx.state!=='running'))unlock();},true);
+document.addEventListener('visibilitychange',syncCtx);
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mountUi);else mountUi();
+
+return {play:playSfx,startBgm,stopBgm,setTension,setMuted,setVol,registerBgm,state:getState};
+})();
+window.AUD=AUD;
 function show(h){stage().innerHTML=h;}
 function rr(){if(CUR&&CUR.view)show(CUR.view());}
 const POS9=["UTG","UTG+1","MP","LJ","HJ","CO","BTN","SB","BB"];
@@ -1122,7 +1275,10 @@ function olWrap(g){const v0=g.view,go0=g.go,st0=g.start,t0=g.tap,p0=g.pass;g.go0
  g.stop=function(){olStop(this);};
  g.tap=function(p){return this.ol&&this.ol.tok?olTap(this,p):t0.call(this,p);};
  if(p0)g.pass=function(){return this.ol&&this.ol.tok?olTap(this,-1):p0.call(this);};}
-function olStop(g){const o=g&&g.ol;if(o){clearInterval(o.iv);clearInterval(o.liv);o.iv=o.liv=0;}}
+function olStop(g){const o=g&&g.ol;if(o){clearTimeout(o.iv);clearInterval(o.liv);o.iv=o.liv=0;if(o.vh)document.removeEventListener('visibilitychange',o.vh);o.vh=null;}}
+// 방 상태 확인 간격: 상대 차례 0.7초 / 그 밖 1.6초 · 화면이 가려지면 쉬고, 돌아오면 바로 확인 (o.vh 가 없으면 나간 방)
+function olSched(g){const o=g.ol;if(!o||!o.tok||!o.vh)return;clearTimeout(o.iv);if(document.hidden)return;
+ const fast=o.status==='play'&&!o.over&&o.you>=0&&OLA[g.k].seat(g)!==o.you;o.iv=setTimeout(()=>olPoll(g),fast?700:1600);}
 function olOut(g,msg){olStop(g);olRm();g.ol=null;g.lv=null;if(msg)toast(msg);rr();}
 function olOpen(){if(!MEM.tok){memNeed('온라인 대전');return;}const g=CUR;olStop(g);const o=g.ol={side:'random',pub:true,code:'',tok:'',lh:'',rec:null,top:[]};rr();olList(g);o.liv=setInterval(()=>olList(g),4000);
  if(NICK)olGet('record',{game:g.k}).then(r=>{if(r&&r.ok&&g.ol===o&&!o.tok){o.rec=r.rec;o.top=r.top||[];rr();}}).catch(()=>{});}
@@ -1139,13 +1295,16 @@ function olJoinCode(spec){olJoin((($('olcode')||{}).value||'').trim(),spec);}
 function olIn(g,v){if(!v||!v.ok){toast((v&&v.msg)||'입장하지 못했어요');return;}
  if(v.game!==g.k){toast('이 방은 '+v.gname+' 방이에요');if(v.you<0)olPost('leave',{code:v.code,tok:v.tok});return;}
  const o=g.ol;clearInterval(o.liv);Object.assign(o,{tok:v.tok,code:v.code,gen:v.gen,n:0,over:null,sending:false,sg:'',sl:null});olSv(v.code,v.tok,g.k);
- g.go0('친구');g.mine=-1;olApplyView(g,v);clearInterval(o.iv);o.iv=setInterval(()=>olPoll(g),1200);}
-function olPoll(g){const o=g.ol;if(!o||!o.tok||o.pl)return;o.pl=1;
- olGet('state',{code:o.code,tok:o.tok,since:o.n,gen:o.gen}).then(v=>{o.pl=0;if(g.ol===o)olApplyView(g,v);}).catch(()=>{o.pl=0;});}
+ g.go0('친구');g.mine=-1;olApplyView(g,v);olStop(g);o.vh=()=>{if(!document.hidden)olPoll(g);};document.addEventListener('visibilitychange',o.vh);olSched(g);}
+function olPoll(g){const o=g.ol;if(!o||!o.tok)return;olSched(g);if(o.pl||document.hidden)return;o.pl=1;
+ olGet('state',{code:o.code,tok:o.tok,since:o.n,gen:o.gen}).then(v=>{o.pl=0;if(g.ol===o){olApplyView(g,v);olSched(g);}}).catch(()=>{o.pl=0;});}
 function olApplyView(g,v){const o=g.ol;if(!o)return;
  if(!v||!v.ok){if(v&&(v.gone||v.auth===false))olOut(g,v.msg||'방이 닫혔어요');return;}
- let ch=0;if(v.reset){g.go0('친구');g.mine=-1;o.n=0;ch=1;}o.gen=v.gen;
+ let ch=0;const n0=o.n,was=o.status==='play'&&!o.over&&CUR===g;if(v.reset){g.go0('친구');g.mine=-1;o.n=0;ch=1;}o.gen=v.gen;
  for(const m of v.moves||[]){if(m.n<o.n)continue;if(m.n>o.n){o.gen=-1;return;}const ar=OLA[g.k].ap(g,m.mv);if(ar&&ar[1]!=null)o.locEnd=ar[1];o.n++;ch=1;}
+ // 소리: 대국 중에 끝나면 승패 한 번, 아니면 상대 수로 내 차례가 됐을 때 (들어올 때·다시 불러올 때는 조용히)
+ if(was&&v.you>=0){if(v.over){if(v.over.w!==-1){if(typeof AUD!=='undefined')AUD.play(v.over.w===v.you?'win':'lose');}}
+  else if(!v.reset&&o.n>n0&&OLA[g.k].seat(g)===v.you){if(typeof AUD!=='undefined')AUD.play('tick');}}
  // (12/01 QA) 상대가 알린 판 결과를 내 화면(내가 받은 마지막 수로 끝난 결과)과 같으면 확인 → 서버가 전적 기록 (rooms.py /api/room/confirm)
  if(v.over&&v.pend!=null&&v.pend>=0&&v.you>=0&&v.pend!==v.you&&o.locEnd!=null&&o.cfg!==o.gen){o.cfg=o.gen;olPost('confirm',{code:o.code,tok:o.tok,w:o.locEnd}).catch(()=>{});}
  if(v.reset)o.locEnd=null;
@@ -1153,8 +1312,8 @@ function olApplyView(g,v){const o=g.ol;if(!o)return;
  const bs=v.nlog-(v.log||[]).length;(v.log||[]).forEach((m,i)=>{if(o.sl!=null&&bs+i>=o.sl&&m.indexOf(NICK+' 님')!==0)toast(m,2200);});o.sl=v.nlog;
  Object.assign(o,{status:v.status,seats:v.seats,you:v.you,over:v.over,rm:v.rm,specs:v.specs,claim:v.claim,gname:v.gname,undo:v.undo,log:v.log||[],sc:v.sc||{},scd:v.scd||0,prec:v.rec});if(ch)rr();}
 function olTap(g,p){const o=g.ol;if(!o.tok||o.you<0||o.status!=='play'||o.over||g.over||o.sending)return;const A=OLA[g.k];if(A.seat(g)!==o.you)return;
- const mv=p===-1?-1:A.tap(g,p);if(mv==null)return;const [nxt,end]=A.ap(g,mv);o.n++;o.sending=true;rr();
- olPost('move',{code:o.code,tok:o.tok,n:o.n-1,mv,nxt,end:end==null?null:end}).then(r=>{o.sending=false;if(!r.ok){toast(r.msg||'둘 수 없었어요');o.gen=-1;}olPoll(g);}).catch(()=>{o.sending=false;toast('네트워크 오류 · 다시 불러와요');o.gen=-1;});}
+ const mv=p===-1?-1:A.tap(g,p);if(mv==null)return;const [nxt,end]=A.ap(g,mv);o.n++;o.sending=true;if(typeof AUD!=='undefined')AUD.play('card');rr();
+ olPost('move',{code:o.code,tok:o.tok,n:o.n-1,mv,nxt,end:end==null?null:end}).then(r=>{o.sending=false;if(!r.ok){toast(r.msg||'둘 수 없었어요');o.gen=-1;}if(CUR===g)rr();olPoll(g);}).catch(()=>{o.sending=false;toast('네트워크 오류 · 다시 불러와요');o.gen=-1;if(CUR===g)rr();});}
 function olUndo(){const g=CUR,o=g.ol;olPost('undo',{code:o.code,tok:o.tok}).then(r=>{if(!r.ok)toast(r.msg);olPoll(g);});}
 function olUndoAns(y){const g=CUR,o=g.ol;olPost('undo_ans',{code:o.code,tok:o.tok,yes:y}).then(r=>{if(!r.ok)toast(r.msg);olPoll(g);});}
 function olResign(){const g=CUR,o=g.ol;if(!confirm('항복할까요?'))return;olPost('resign',{code:o.code,tok:o.tok}).then(r=>{if(!r.ok)toast(r.msg);olPoll(g);});}
@@ -1191,7 +1350,7 @@ function olView(g,v0){const o=g.ol;if(!o.tok)return olLobby(g);const S=OL_SIDE[g
  f+=`<button class="btn b2" onclick="olLeave()">${pl?'🚪 방 나가기':'🚪 관전 끝내기'}</button>`;
  const bd=v0.call(g).replace(/<div class="g2b">[\s\S]*?<\/div>/,'').replace('👥 친구와','🌐 온라인');
  const lg=(o.log||[]).slice(-5).map(olE).join('<br>');
- return `<div class="card m" style="text-align:center;margin-bottom:8px">방 <b>${o.code}</b> · ${olE(o.gname||g.n)}${o.specs&&o.specs.length?' · 👀 '+o.specs.length:''}<br>${seats}${sc?'<br>'+sc:''}${pr?'<br>'+pr:''}<br><b>${line}</b></div>${bd}<div style="display:grid;gap:8px;margin-top:10px">${f}</div>${lg?`<div class="m" style="margin-top:10px;font-size:12px;opacity:.75;line-height:1.6">${lg}</div>`:''}`;}
+ return `<div class="card m" style="text-align:center;margin-bottom:8px">방 <b>${o.code}</b> · ${olE(o.gname||g.n)}${o.specs&&o.specs.length?' · 👀 '+o.specs.length:''}<br>${seats}${sc?'<br>'+sc:''}${pr?'<br>'+pr:''}<br><b>${line}</b>${o.sending?'<span style="opacity:.75"> (전송 중…)</span>':''}</div>${bd}<div style="display:grid;gap:8px;margin-top:10px">${f}</div>${lg?`<div class="m" style="margin-top:10px;font-size:12px;opacity:.75;line-height:1.6">${lg}</div>`:''}`;}
 /*split:omok,othello,chess,baduk,janggi*/['omok','othello','chess','baduk','janggi'].forEach(k=>{const g=G.find(x=>x.k===k);if(g)olWrap(g);});
 // ===== 🕹️ 아케이드 =====
 function cvSetup(game,w,h,extra){show(`<div class="gst"><span>점수 <b id="csc">0</b></span><span>내 최고 ${(myBest(game.k)||0).toLocaleString()}</span></div><canvas id="cv" class="cv" width="${w}" height="${h}"></canvas>${extra||''}<div id="cmsg" class="m" style="text-align:center;margin-top:8px"></div>`);
